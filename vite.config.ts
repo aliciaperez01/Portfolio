@@ -1,0 +1,15 @@
+// Configuración propia de Vite (sustituye a @lovable.dev/vite-tanstack-config).
+// Orden de plugins recomendado por TanStack Start: rutas de tsconfig, Tailwind,
+// TanStack Start, Nitro (servidor de producción) y, al final, React.
+import { defineConfig } from "vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import tsConfigPaths from "vite-tsconfig-paths";
+import { nitro } from "nitro/vite";
+
+export default defineConfig({
+  // 3001: el 3000 lo usa otro proyecto. Si también estuviera ocupado, Vite toma el siguiente libre.
+  server: { port: 3001 },
+  plugins: [tsConfigPaths(), tailwindcss(), tanstackStart(), nitro(), viteReact()],
+});

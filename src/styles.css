@@ -1,0 +1,271 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-lavender: var(--lavender);
+  --color-sage: var(--sage);
+  --color-orbit: var(--orbit);
+  --color-surface: var(--surface);
+  --color-papel: var(--papel);
+  --color-sotobosque: var(--sotobosque);
+  --color-noche: var(--noche);
+  --color-noche-musgo: var(--noche-musgo);
+  --color-noche-honda: var(--noche-honda);
+  --color-crema: var(--crema);
+  --color-verde-lirio: var(--verde-lirio);
+  --color-musgo: var(--musgo);
+  --color-niebla: var(--niebla);
+  --color-liquen: var(--liquen);
+  --color-pizarra: var(--pizarra);
+  --color-iris: var(--iris);
+  --color-oliva: var(--oliva);
+  --color-rubor: var(--rubor);
+  --color-lima: var(--lima);
+  --color-polen: var(--polen);
+  --color-polen-tinta: var(--polen-tinta);
+  --color-polen-claro: var(--polen-claro);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-link: var(--link);
+  --color-glow: var(--glow);
+  --color-depth: var(--depth);
+  --color-alt-background: var(--alt-background);
+}
+
+/* ------------------------------------------------------------------
+   Paleta «Herbario de luz» — extraída de las referencias visuales
+   (lirio desenfocado, Blooming, flores de puntos, Lily of the Valley, Iris).
+   Contrastes WCAG indicados sobre el fondo de su tema.
+   ------------------------------------------------------------------ */
+:root {
+  /* Paleta base (no cambia entre temas) */
+  --papel: #F1EFE2;          /* Papel de lirio · fondo claro */
+  --sotobosque: #1E2A22;     /* texto en claro · 12,9:1 */
+  --noche: #141C17;          /* Noche de bosque · fondo oscuro */
+  --noche-musgo: #1C2620;    /* superficie oscura */
+  --noche-honda: #0E1411;    /* fondo inmersivo (ALTERN//LIFE) */
+  --crema: #EDE8D2;          /* Crema de pétalo · texto en oscuro · 14,1:1 */
+  --verde-lirio: #2F5A3B;    /* enlaces y estado activo · 6,9:1 */
+  --musgo: #4A5A45;          /* texto secundario · 6,4:1 */
+  --niebla: #E3E6D4;         /* Niebla salvia · fondo alterno claro */
+  --liquen: #B8BCA0;         /* texto secundario en oscuro · 8,9:1 */
+  --pizarra: #446E82;        /* profundidad fría */
+  --iris: #8C96C8;           /* luces frías */
+  --oliva: #8C8450;          /* Oliva dorada · sombras y reglas (no texto) */
+  --rubor: #C99A97;          /* solo luces difusas */
+  --lima: #D6DB8C;           /* Lima pistilo · luz y acento en oscuro · 11,9:1 */
+  --polen: #C2562E;          /* acento gráfico: anteras, nodo activo */
+  --polen-tinta: #9C4422;    /* CTA y acento de texto en claro · 5,6:1 */
+  --polen-claro: #E58A5C;    /* CTA y acento en oscuro · 6,7:1 */
+
+  /* Tokens semánticos · tema claro */
+  --radius: 0.375rem;
+  --background: var(--papel);
+  --foreground: var(--sotobosque);
+  --card: #F6F4EA;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--verde-lirio);
+  --primary-foreground: var(--papel);
+  --secondary: var(--niebla);
+  --secondary-foreground: var(--sotobosque);
+  --muted: #E7E8D9;
+  --muted-foreground: var(--musgo);
+  --accent: var(--lima);
+  --accent-foreground: var(--sotobosque);
+  --destructive: oklch(0.52 0.19 27);
+  --destructive-foreground: var(--papel);
+  --border: #1E2A2229;                      /* sotobosque 16 % */
+  --input: #1E2A2233;                       /* sotobosque 20 % */
+  --ring: var(--polen-tinta);
+  --cta: var(--polen-tinta);
+  --cta-foreground: var(--papel);
+  --link: var(--verde-lirio);
+  --glow: var(--lima);
+  --depth: var(--pizarra);
+  --alt-background: var(--niebla);
+
+  /* Nombres heredados de la paleta anterior → nuevos equivalentes */
+  --lavender: var(--iris);
+  --sage: var(--musgo);
+  --orbit: var(--pizarra);
+  --surface: color-mix(in srgb, var(--niebla) 60%, transparent);
+}
+
+/* Tema oscuro — paleta propia de noche de bosque, no invertida */
+.dark {
+  --background: var(--noche);
+  --foreground: var(--crema);
+  --card: var(--noche-musgo);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--lima);
+  --primary-foreground: var(--noche);
+  --secondary: var(--noche-musgo);
+  --secondary-foreground: var(--crema);
+  --muted: var(--noche-musgo);
+  --muted-foreground: var(--liquen);
+  --accent: var(--verde-lirio);
+  --accent-foreground: var(--crema);
+  --destructive: oklch(0.68 0.17 30);
+  --destructive-foreground: var(--noche);
+  --border: #EDE8D224;                      /* crema 14 % */
+  --input: #EDE8D233;
+  --ring: var(--polen-claro);
+  --cta: var(--polen-claro);
+  --cta-foreground: var(--noche);
+  --link: var(--lima);
+  --glow: var(--lima);
+  --depth: var(--iris);
+  --alt-background: var(--noche-musgo);
+
+  --lavender: var(--iris);
+  --sage: var(--liquen);
+  --orbit: var(--iris);
+  --surface: color-mix(in srgb, var(--noche-musgo) 70%, transparent);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .4s ease, color .4s ease;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+  ::selection { background: var(--lima); color: var(--sotobosque); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 2px; }
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility orbit-spin {
+  animation: orbit-spin 90s linear infinite;
+  transform-origin: center;
+}
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+
+@utility fade-up {
+  animation: fade-up .9s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ------------------------------------------------------------------
+   Flores vivas (fase 2e y 2f): Hero con la flor y Sobre mí con el lirio.
+   Los lienzos van detrás del texto; el motor está en components/portfolio/flores.
+   ------------------------------------------------------------------ */
+.fv-hero { position: relative; height: max(760px, 100svh); overflow: hidden; }
+.fv-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.fv-back { z-index: 0; }
+.fv-front { z-index: 2; }
+.fv-name {
+  position: absolute; z-index: 1; left: 5vw; top: 110px; margin: 0;
+  font-family: var(--font-display); font-weight: 300; font-size: clamp(88px, 14.5vw, 232px);
+  line-height: .9; letter-spacing: -0.035em; font-variation-settings: "opsz" 144;
+}
+.fv-name span { display: block; }
+.fv-name span + span { margin-left: 11vw; }
+.fv-anchor { position: absolute; left: 6%; top: 210px; width: 40%; height: 560px; }
+.fv-flower-btn { position: absolute; z-index: 3; left: 9%; top: 270px; width: 33%; height: 440px; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.fv-flower-btn:focus-visible { outline-offset: -30px; }
+.fv-htext { position: absolute; z-index: 3; left: 56%; top: 46%; width: min(520px, 38%); }
+.fv-idx { display: inline-flex; gap: 14px; align-items: center; }
+.fv-idx p { margin: 0; }
+.fv-idx i { width: 40px; height: 1px; background: var(--color-border); display: block; }
+.fv-claim { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; font-size: clamp(34px, 3.6vw, 54px); line-height: 1.04; margin: 22px 0 0; }
+.fv-claim em { font-style: italic; color: var(--link); }
+
+.fv-about { position: relative; padding: 180px 0 200px; overflow-x: clip; }
+.fv-wrap { position: relative; z-index: 1; margin: 0 auto; width: min(1320px, 88vw); }
+.fv-about-title { font-size: clamp(48px, 6.4vw, 92px); line-height: 1.02; margin: 36px 0 0; max-width: 980px; }
+.fv-lede { font-family: var(--font-display); font-style: italic; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.35; margin: 90px 0 0; max-width: 620px; color: var(--muted-foreground); }
+.fv-par { font-size: 17px; line-height: 1.8; margin: 80px 0 0; max-width: 540px; }
+.fv-from-right.fv-par { margin-left: auto; margin-right: 4%; }
+.fv-from-left.fv-par { margin-left: 8%; }
+.fv-k { font-family: var(--font-display); font-style: italic; }
+.fv-close { font-family: var(--font-display); font-size: clamp(28px, 2.8vw, 40px); line-height: 1.25; margin: 140px 0 0 0; max-width: 900px; }
+/* entrada desde los lados (solo con JavaScript y sin movimiento reducido) */
+.fv-anim .fv-reveal { opacity: 0; transition: opacity .9s ease, transform 1.2s cubic-bezier(.22, 1, .36, 1); }
+.fv-anim .fv-from-left { transform: translateX(-14vw); }
+.fv-anim .fv-from-right { transform: translateX(14vw); }
+.fv-anim .fv-reveal.is-in { opacity: 1; transform: none; }
+
+/* lirio pequeño en Contacto */
+.fv-lcv { position: absolute; z-index: 0; pointer-events: none; display: block; }
+.fv-lily { position: relative; width: 100%; max-width: 460px; aspect-ratio: 520 / 660; margin-left: auto; }
+.fv-lily-anchor { position: absolute; inset: 0; pointer-events: none; }
+/* si no cabe junto a la lista de enlaces, el lirio pasa debajo */
+@media (max-width: 1023px) { .fv-lily { max-width: 360px; } }
+
+@media (max-width: 760px) {
+  .fv-hero { height: auto; padding: 96px 0 60px; }
+  .fv-name { position: relative; left: auto; top: auto; margin: 0 5vw; font-size: 23vw; }
+  .fv-name span + span { margin-left: 16vw; }
+  .fv-anchor { position: relative; left: auto; top: -60px; width: 100%; height: 380px; margin-bottom: -70px; }
+  .fv-flower-btn { left: 15%; top: 52%; width: 70%; height: 300px; transform: translateY(-50%); }
+  .fv-htext { position: relative; left: auto; top: auto; width: auto; margin: 0 6vw; }
+  .fv-about { padding: 110px 0 120px; }
+  .fv-lede { margin-top: 48px; }
+  .fv-par, .fv-from-right.fv-par, .fv-from-left.fv-par { margin: 44px 0 0; max-width: none; }
+  .fv-close { margin-top: 80px; }
+  .fv-lily { max-width: 280px; }
+}
+
+/* ---------- micelio que conecta las secciones: lienzo fijo detrás de todo el contenido ---------- */
+.myc-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
+
+/* ---------- firma de Contacto: «Alicia Pérez» con el lirio en arco por encima ---------- */
+.fv-sign { position: relative; display: inline-block; margin-top: clamp(240px, 27vw, 360px); }
+.fv-sign-name { position: relative; z-index: 1; margin: 0; font-family: var(--font-display); font-weight: 300;
+  font-size: clamp(56px, 9.5vw, 150px); line-height: .95; letter-spacing: -0.035em; font-variation-settings: "opsz" 144; }
+/* caja del lirio proporcional al nombre: la base queda a la derecha de «Pérez» y el arco cubre el nombre */
+.fv-sign .fv-lily { position: absolute; left: 34%; bottom: 0; width: 154%; max-width: none; margin: 0;
+  aspect-ratio: 520 / 660; transform: translateY(calc(9.1% + 22px)); }
+@media (max-width: 760px) {
+  .fv-sign { margin-top: 200px; }
+  .fv-sign-name { font-size: 17vw; }
+  .fv-sign .fv-lily { left: 24%; width: 120%; }
+}

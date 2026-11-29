@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MicelioLayer } from "@/components/portfolio/Flores";
 import { Header } from "@/components/portfolio/Header";
-import { About, Contact, Footer, Hero, Journey, Projects, Skills } from "@/components/portfolio/Sections";
+import { Contact, Footer, Hello, Hero, Journey, Projects } from "@/components/portfolio/Sections";
 
 const title = "Alicia Pérez — Desarrollo web · Creatividad digital";
 const description = "Portfolio de Alicia Pérez, desarrolladora web que conecta la lógica de programación con la creatividad y el diseño.";
@@ -28,10 +28,9 @@ function Index() {
       <Header />
       <main id="main">
         <Hero />
-        <About />
-        <Projects />
-        <Skills />
+        <Hello />
         <Journey />
+        <Projects />
         <Contact />
       </main>
       <Footer />

@@ -56,32 +56,26 @@ function makeLily(seed) {
     stamens.push({ theta: k * Math.PI / 3 + 0.4 + (R() - 0.5) * 0.3, phi: pist ? 0.12 : 0.34 + R() * 0.12, L: pist ? 0.82 : 0.7 + R() * 0.14, pist, ph: R() * 6.28 });
   }
   // tallo: curva desde la base de la flor hacia abajo y un poco hacia atrás
-  function stemPt(t) { return [Math.sin(t * 2.2) * 0.1 * t, -t * 2.05, -t * 0.5 + Math.sin(t * 3) * 0.05 * t]; }
+  /* SL: largo del tallo. Lo ajusta el motor para que el tallo llegue hasta el borde del Hero,
+     donde lo continúa el micelio de la página (un solo tallo que se convierte en micelio). */
+  let SL = 1;
+  function stemPt(t) { return [Math.sin(t * 2.2) * 0.1 * t, -t * 2.05 * SL, -t * 0.5 + Math.sin(t * 3) * 0.05 * t]; }
   function stemDir(t) { const a = stemPt(Math.max(0, t - 0.01)), b = stemPt(Math.min(1, t + 0.01)); return norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]); }
-  const stemMarks = [];
-  for (let i = 0; i < 620; i++) {
-    const t = i < 90 ? R() * 0.07 : Math.pow(R(), 1.35) * 0.5;          // cáliz más denso en la unión
-    const ang = R() * TAU, rad = (t < 0.07 ? 0.075 * (1 - t / 0.07) + 0.035 : 0.035 * (1 - 0.45 * t)) * (0.55 + 0.45 * R());
-    const c = stemPt(t), n = [Math.cos(ang), 0, Math.sin(ang)];
-    stemMarks.push({ p: [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad], n, dir: stemDir(t), kind: 8, u: t, j: R(), glyph: R() < 0.55 ? 2 : Math.floor(R() * 2) });
-  }
-  // micelio: el tallo termina abriéndose en filamentos (enlaza con el sistema de micelio de la v3)
-  const myc = [];
-  function grow(p, d, len, gen, birth) {
-    const pts = [p]; const steps = Math.max(5, Math.floor(len / 0.045));
-    for (let i = 0; i < steps; i++) {
-      d = norm(add(d, [(R() - 0.5) * 0.34, (R() - 0.5) * 0.22 - 0.03, (R() - 0.5) * 0.2]));
-      p = add(p, mul(d, 0.045)); pts.push(p);
-      if (gen < 2 && i > 3 && i < steps - 3 && R() < [0.09, 0.07][gen]) {
-        const side = norm(add(d, [(R() - 0.5) * 1.8, (R() - 0.5) * 0.8 - 0.2, (R() - 0.5) * 1]));
-        grow(p, side, len * (0.35 + R() * 0.3), gen + 1, birth + i / steps * 0.3);
-      }
+  const stemMarks = [], myc = [];
+  let RS = R;
+  function shapeStem() {
+    RS = rng(101);                                                        // misma forma en cada ajuste
+    stemMarks.length = 0; myc.length = 0;
+    for (let i = 0; i < 700; i++) {
+      const t = i < 90 ? RS() * 0.07 : Math.pow(RS(), 1.2) * 0.9;           // cáliz más denso en la unión; marcas casi hasta la raíz
+      const ang = RS() * TAU, rad = (t < 0.07 ? 0.075 * (1 - t / 0.07) + 0.035 : 0.035 * (1 - 0.45 * t)) * (0.55 + 0.45 * RS());
+      const c = stemPt(t), n = [Math.cos(ang), 0, Math.sin(ang)];
+      stemMarks.push({ p: [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad], n, dir: stemDir(t), kind: 8, u: t, j: RS(), glyph: RS() < 0.55 ? 2 : Math.floor(RS() * 2) });
     }
-    myc.push({ pts, gen, birth, polen: gen === 1 && R() < 0.35 });
+    // sin micelio dentro del Hero: el tallo entero baja hasta el borde y allí sigue como micelio de la página
+    for (let i = 0; i < stemCore.length; i++) stemCore[i].p = stemPt(i / 60);
   }
-  [[0.34, [0.8, -0.5, 0.1], 1.3], [0.4, [-0.85, -0.4, -0.1], 1.5], [0.47, [0.4, -0.9, 0.2], 1.2],
-   [0.53, [-0.35, -0.95, 0.05], 1.4], [0.6, [0.95, -0.25, -0.2], 1.8], [0.66, [-0.95, -0.2, 0.1], 1.9], [0.7, [0.05, -1, 0], 1.3]]
-    .forEach(([t, d, len], k) => grow(stemPt(t), norm(d), len, 0, (t - 0.34) * 0.9 + k * 0.02));
+  function setStem(L) { if (Math.abs(L - SL) < 0.015) return false; SL = L; shapeStem(); return true; }
   /* Rendimiento: la línea media de cada tépalo se integra una vez por fotograma en una rejilla
      (49 puntos) y cada marca la interpola; antes se integraba 14 pasos por marca (≈ 92.000 pasos).
      Las marcas reutilizan sus objetos: no se crea memoria nueva en cada fotograma. */
@@ -90,6 +84,7 @@ function makeLily(seed) {
   const byPetal = petals.map((_, pi) => samples.map((s, i) => i).filter(i => samples[i].pi === pi));
   const stamenPool = stamens.map(() => ({ fil: Array.from({ length: 27 }, () => ({ p: [0, 0, 0], n: A, kind: 3, u: 0, j: 0.5 })), tip: { p: [0, 0, 0], n: A, dir: [0, 0, 0], kind: 4, u: 1, j: 0 } }));
   const stemCore = Array.from({ length: 61 }, (_, i) => ({ p: stemPt(i / 60), n: [1, 0, 0], kind: 6, u: i / 60, j: 0.5 }));
+  shapeStem();
   const out = [];
   function build(open, t, fl, tf) {
     fl = fl || 0; tf = tf || 0;
@@ -165,7 +160,7 @@ function makeLily(seed) {
     for (let i = 0; i < stemMarks.length; i++) out.push(stemMarks[i]);
     return out;
   }
-  return { build, myc };
+  return { build, myc, setStem, get stemLen() { return SL; } };
 }
 
 const THEMES = {
@@ -225,8 +220,9 @@ function shadeFlower(cache, o) {
       const gk = Math.exp(-q.u * 14) * 0.5;                                    // la luz del corazón baja por el cáliz
       let r = Ts[0] + (Tl[0] - Ts[0]) * lit8, g = Ts[1] + (Tl[1] - Ts[1]) * lit8, b = Ts[2] + (Tl[2] - Ts[2]) * lit8;
       r += (Tg[0] - r) * gk; g += (Tg[1] - g) * gk; b += (Tg[2] - b) * gk;
-      const fadeOut = 1 - smooth(0.16, 0.46, q.u);                             // la materia de la flor se deshace hacia el micelio
-      const a8 = (0.35 + 0.6 * lit8) * (0.45 + 0.55 * q.j) * fadeOut * (0.85 + 0.15 * Math.sin(t * 2.4 + q.j * 47)) * fade;
+      const fadeOut = 1 - 0.55 * smooth(0.12, 0.5, q.u) - 0.45 * smooth(0.7, 0.92, q.u);   // se aclara a lo largo del tallo y se deshace en la raíz
+      const a8 = (0.35 + 0.6 * lit8) * (0.45 + 0.55 * q.j) * fadeOut * (0.85 + 0.15 * Math.sin(t * 2.4 + q.j * 47)) * fade
+        * (o.cutY ? 1 - smooth(o.cutY - o.cutSpan, o.cutY, sy) : 1);   // las marcas del tallo se apagan donde acaba el tallo visible
       if (a8 <= 0.01) continue;
       const gl8 = q.glyph === 2 ? 2 : (q.glyph + Math.floor(t * 0.9 + q.j * 13)) % 2;
       pushMark(res.layers[1], sx, sy, ang, ss * (0.6 + 0.5 * q.j), gl8, r, g, b, a8);
@@ -306,11 +302,22 @@ export class Flower {
     else { this.open = 0.02; this.target = 0.02; this.introAt = 0.35; }   // capullo: la corriente lo abrirá
     this.visible = true; this.raf = 0; this.last = performance.now();
     // red de seguridad: si un equipo no llega, se baja un poco la resolución del lienzo (nunca por debajo de 1,25 en pantallas retina)
-    this.dprCap = 2; this.ema = 8; this.slow = 0;
+    this.dprCap = 2; this.ema = 8; this.slow = 0; this.geoDirty = true;
     this.loop = this.loop.bind(this);
     this.onMove = (e) => { this.mx = (e.clientX / innerWidth) * 2 - 1; this.my = (e.clientY / innerHeight) * 2 - 1; };
-    this.onResize = () => this.redraw();
+    this.onResize = () => { this.geoDirty = true; this.redraw(); };
     this.onVis = () => this.sync();
+    this.scrollAt = -1e9; this.tick = 0;
+    /* Medidas del Hero, del ancla y del texto: relativas al Hero, así que no cambian al hacer scroll.
+       Se leen una vez y solo se vuelven a medir si cambia el tamaño (antes, varias lecturas por fotograma). */
+    this.geoDirty = true;
+    this.ro = new ResizeObserver(this.onResize); this.ro.observe(hero);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(this.onResize);
+    // equipos modestos: 30 fps siempre y resolución algo menor; en el resto, 30 fps solo en reposo
+    this.lowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    if (this.lowEnd) this.dprCap = 1.5;
+    this.onScroll = () => { this.scrollAt = performance.now(); };
+    addEventListener('scroll', this.onScroll, { passive: true });
     addEventListener('pointermove', this.onMove, { passive: true });
     addEventListener('resize', this.onResize);
     document.addEventListener('visibilitychange', this.onVis);
@@ -378,8 +385,29 @@ export class Flower {
   sync() { if (this.running() && !this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   destroy() {
     this.dead = true; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
-    removeEventListener('pointermove', this.onMove); removeEventListener('resize', this.onResize);
-    document.removeEventListener('visibilitychange', this.onVis); this.io.disconnect();
+    removeEventListener('pointermove', this.onMove); removeEventListener('resize', this.onResize); removeEventListener('scroll', this.onScroll);
+    document.removeEventListener('visibilitychange', this.onVis); this.io.disconnect(); this.ro.disconnect();
+  }
+  geo() {
+    if (!this.geoDirty && this._geo) return this._geo;
+    this.geoDirty = false; this.fixLeft = 4;   // nuevo tamaño: se permite volver a ajustar el largo del tallo (unos pocos pasos)
+    const hr = this.hero.getBoundingClientRect(), fa = this.anchor.getBoundingClientRect();
+    const rel = (r, mx, my) => [r.left - hr.left - mx, r.top - hr.top - my, r.right - hr.left + mx, r.bottom - hr.top + my];
+    const ph = this.phraseAt ? this.phraseAt.getBoundingClientRect() : null;
+    // base del apellido: lo que la flor dibuje por encima de esta línea queda detrás del nombre
+    const nm = this.hero.querySelector('.fv-name'), nr = nm ? nm.getBoundingClientRect() : null;
+    // tamaño de la flor en píxeles (el mismo en escritorio, tablet y móvil: la textura de las marcas no se aprieta)
+    const cs = getComputedStyle(this.anchor), size = parseFloat(cs.getPropertyValue('--flower-size')) || 210;
+    // escala del modelo entero (posiciones, tamaño de cada marca, grosores y desenfoques): misma textura, más pequeña
+    const scale = parseFloat(cs.getPropertyValue('--flower-scale')) || 1;
+    return (this._geo = {
+      size, scale, cut: nr ? nr.bottom - hr.top - nr.height * 0.06 : 0,
+      vw: hr.width, vh: hr.height, ax: fa.left - hr.left + fa.width / 2, ay: fa.top - hr.top + fa.height / 2,
+      K: this.avoid.map(el => rel(el.getBoundingClientRect(), 22, 18)),
+      // lo que se ve del texto (frase y botones), sin el hueco de la caja: el micelio retrocede solo ahí
+      KT: this.avoid.flatMap(el => [...el.querySelectorAll("p, a, button, li")]).map(el => rel(el.getBoundingClientRect(), 10, 8)),
+      ph: ph ? { x: ph.left - hr.left, y: ph.top - hr.top, h: ph.height } : null,
+    });
   }
   launchStream() { this.stream = { t0: this.tr, fired: false }; }
   setHover(h) { this.hover = h; }
@@ -406,6 +434,13 @@ export class Flower {
   loop(now) {
     this.raf = 0;
     if (!this.running()) return;
+    /* Fluidez del scroll: el lienzo se desplaza con la página, así que mientras se hace scroll
+       la flor se queda quieta (sin redibujar) y sigue al parar, sin saltos: el reloj se detiene con ella. */
+    if (now - this.scrollAt < 180) { this.last = now; this.raf = requestAnimationFrame(this.loop); return; }
+    /* En reposo (sin ratón encima, sin viento ni ondeo y sin abrirse o cerrarse) el balanceo es muy lento:
+       basta con 30 fps. Con interacción vuelve a 60. En equipos modestos, 30 fps siempre. */
+    const calm = this.lowEnd || (!this.hover && this.spd < 0.02 && !this.stream && this.fl === 0 && Math.abs(this.target - this.open) < 0.005);
+    if (calm && (++this.tick & 1)) { this.raf = requestAnimationFrame(this.loop); return; }
     const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     this.tr += dt;
     if (this.introAt !== undefined && this.tr >= this.introAt) { this.introAt = undefined; this.launchStream(); }
@@ -435,18 +470,18 @@ export class Flower {
     this.raf = requestAnimationFrame(this.loop);
   }
   size(cv, w, h, dpr) { const W = Math.round(w * dpr), H = Math.round(h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } }
-  drawStream(ctx, F, vw, vh, ax, ay, U, T, hr) {
+  drawStream(ctx, F, vw, vh, ax, ay, U, T, G) {
     const st = this.stream; if (!st) return;
     const tr = this.tr, e = tr - st.t0, tail = vw * 0.42;
     const speed = (vw * 1.25 + tail) / STREAM_DUR;
     if (!st.fired && -0.06 * vw + (e - 0.15) * speed >= ax - U * 0.4) { st.fired = true; this.target = 1; this.gustT0 = tr; if (this.mycT0 === null) this.mycT0 = tr; }
     if (e > STREAM_DUR + 1.2) { this.stream = null; return; }
     const env = smooth(0, 0.4, e) * (1 - smooth(STREAM_DUR - 0.2, STREAM_DUR + 1.2, e));
-    const K = this.avoid.map(el => { const r = el.getBoundingClientRect(); return [r.left - hr.left - 22, r.top - hr.top - 18, r.right - hr.left + 22, r.bottom - hr.top + 18]; });
+    const K = G.K;
     const keep = (x, y) => { let f = 1; for (const k of K) { const d = Math.hypot(Math.max(k[0] - x, 0, x - k[2]), Math.max(k[1] - y, 0, y - k[3])); if (d < 46) f = Math.min(f, d / 46); } return f; };
     const col = this.dark ? T.lit : T.shadow, leafCol = this.dark ? T.lit : T.lit;
     let g = null;
-    if (this.phraseAt) { const r = this.phraseAt.getBoundingClientRect(); g = { ex0: r.left - hr.left, ey: r.top - hr.top - Math.max(70, r.height * 6) }; /* «Desarrollo web» solo como referencia: la frase pasa bastante más arriba */ if (g.ex0 < ax + U || g.ey < 0) g = null; }
+    if (G.ph) { const r = G.ph; g = { ex0: r.x, ey: r.y - Math.max(70, r.h * 6) }; /* «Desarrollo web» solo como referencia: la frase pasa bastante más arriba */ if (g.ex0 < ax + U || g.ey < 0) g = null; }
     const paths = this.lines.map(L => this.buildLine(L, vw, ax, ay, U, L.phrase ? g : null));
     // líneas: letras y símbolos en fila que siguen la curva del viento (pizarra / iris: no se confunden con la flor)
     const windCol = this.dark ? [140, 150, 200] : [68, 110, 130];
@@ -515,32 +550,40 @@ export class Flower {
     }
   }
   draw() {
-    const hr = this.hero.getBoundingClientRect(), fa = this.anchor.getBoundingClientRect();
-    const vw = hr.width, vh = hr.height, dpr = Math.min(this.dprCap, devicePixelRatio || 1);
+    const G = this.geo();
+    const vw = G.vw, vh = G.vh, dpr = Math.min(this.dprCap, devicePixelRatio || 1);
     [this.cv, this.fcv, this.off].forEach(c => this.size(c, vw, vh, dpr));
     const ctx = this.ctx, F = this.fctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); F.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, vw, vh); F.clearRect(0, 0, vw, vh);
     const U = clamp(Math.min(vw * 0.11, Math.min(innerHeight, 1000) * 0.2), 64, 180);
-    const S = 1.9, t = this.ts, dark = this.dark, fl = this.fl;
+    /* SU: píxeles por unidad de la flor (fijo, de --flower-size). S: solo para la perspectiva, la misma que en
+       escritorio en todos los tamaños (si dependiera de SU, en móvil la flor se deformaría). */
+    const FS = G.scale, SU = G.size * FS, S = 1.33, t = this.ts, dark = this.dark, fl = this.fl;   // FS: escala del modelo
     const cx = vw / 2, cy = vh / 2;
-    const ax = fa.left - hr.left + fa.width / 2, ay = fa.top - hr.top + fa.height / 2;
+    const ax = G.ax, ay = G.ay;
+    // largo del tallo: la raíz queda a ~130 px del borde inferior del Hero (perspectiva de la raíz: z = -0,5)
+    const sRoot = DEPTH / (DEPTH + 0.5 * S), yRoot = vh - 55;   // la geometría del tallo llega al borde (relevo); lo visible acaba antes (yCut)
+    // escritorio y tablet: el tallo llega hasta el relevo con un fundido corto (sin hueco con el micelio); móvil: 80 % y fundido largo
+    this._yCut = vw > 760 ? vh - 65 : ay + (vh - 65 - ay) * 0.8; this._cutSpan = vw > 760 ? 70 : 110;   // el tallo se ve hasta aquí y se desvanece: no pisa el micelio, que empieza bajo el Hero
+    // el giro y la inclinación de la flor acortan algo el tallo en pantalla: stemFix lo corrige con lo medido en el fotograma anterior
+    if (this.lily.setStem(clamp(((yRoot - cy) / sRoot + cy - ay) / (2.05 * SU) * (this.stemFix || 1), 0.2, 4))) this.cache = this.lily.build(this.open, this.tp, fl, this.tr);
     // cerrada, la flor se ladea a la izquierda para no pisar «Pérez»
     const closed = 1 - smooth(0.15, 0.85, this.open);
-    const roll = this.roll + 0.22 * closed;
-    const pivotY = -2.05, cr = Math.cos(roll), sr = Math.sin(roll);
+    const roll = (this.roll + 0.22 * closed) / Math.max(1, this.lily.stemLen);   // con el tallo largo, el mismo vaivén en la cabeza
+    const pivotY = -2.05 * this.lily.stemLen, cr = Math.cos(roll), sr = Math.sin(roll);   // se mece desde la raíz
     const project = (x, y, z) => {
       const yy = y - pivotY; const x2 = x * cr - yy * sr, y2 = x * sr + yy * cr + pivotY;
       const s = DEPTH / (DEPTH - z * S);
-      const px = ax + x2 * S * U, py = ay - y2 * S * U;
+      const px = ax + x2 * SU, py = ay - y2 * SU;
       return [cx + (px - cx) * s, cy + (py - cy) * s, s];
     };
     const PJ = this._pj || (this._pj = [0, 0, 0]);
     const projectTo = (x, y, z) => {
       const yy = y - pivotY; const x2 = x * cr - yy * sr, y2 = x * sr + yy * cr + pivotY;
       const s = DEPTH / (DEPTH - z * S);
-      const px = ax + x2 * S * U, py = ay - y2 * S * U;
-      PJ[0] = cx + (px - cx) * s; PJ[1] = cy + (py - cy) * s; PJ[2] = s; return PJ;
+      const px = ax + x2 * SU, py = ay - y2 * SU;
+      PJ[0] = cx + (px - cx) * s; PJ[1] = cy + (py - cy) * s; PJ[2] = s * FS; return PJ;   // PJ[2] da el tamaño de marcas y cuerpos: escalan con el modelo
     };
     const lights = [[-1.6, -1.6, 2.6, [214, 219, 140], 0.0], [2.8, 1.8, 1.8, [140, 150, 200], 2.1], [0.6, 2.6, 1.4, [201, 154, 151], 4.0]];
     for (const [x, y, r, c, ph] of lights) {
@@ -550,31 +593,43 @@ export class Flower {
       g.addColorStop(0, rgba(c, dark ? 0.16 : 0.13)); g.addColorStop(1, rgba(c, 0));
       ctx.fillStyle = g; ctx.fillRect(lx - rad, ly - rad, rad * 2, rad * 2);
     }
-    const R = shadeFlower(this.cache, { yaw: this.yaw, pitch: this.pitch, projectTo, dark, fade: 1, t: this.tp, myc: this.lily.myc });
+    const R = shadeFlower(this.cache, { yaw: this.yaw, pitch: this.pitch, projectTo, dark, fade: 1, t: this.tp, myc: this.lily.myc, cutY: this._yCut, cutSpan: this._cutSpan });
     const T = R.theme;
     const [hx, hy, hs] = project(0, 0.3, -0.3);
-    const hrad = U * S * 1.4 * hs * (1 + 0.07 * Math.sin(t * 0.8) + 0.08 * fl);
+    const hrad = SU * 1.4 * hs * (1 + 0.07 * Math.sin(t * 0.8) + 0.08 * fl);
     const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, hrad);
     g.addColorStop(0, rgba([214, 219, 140], Math.min(0.6, (dark ? 0.26 : 0.34) * (0.88 + 0.12 * Math.sin(t * 0.6 + 1)) * (1 + 0.3 * fl)))); g.addColorStop(1, rgba([214, 219, 140], 0));
     ctx.fillStyle = g; ctx.fillRect(hx - hrad, hy - hrad, hrad * 2, hrad * 2);
+    /* Rendimiento: las marcas se agrupan por color (ya cuantizado en colorStr) y grosor (a 0,1 px):
+       un solo trazo o relleno por grupo en vez de uno por marca (de ~7.000 llamadas a ~200). */
+    const groups = this._groups || (this._groups = new Map());
     const marks = (c, L) => {
-      const d = L.d;
+      const d = L.d; groups.clear();
       for (let i = 0, e = L.n * MK; i < e; i += MK) {
         const a = d[i + 8]; if (a <= 0.01) continue;
         const x = d[i], y = d[i + 1], ang = d[i + 2], s = d[i + 3], gl = d[i + 4];
-        const col = colorStr(d[i + 5], d[i + 6], d[i + 7], a);
-        if (gl === 1) { c.fillStyle = col; c.fillRect(x - 0.8 * s, y - 0.8 * s, 1.6 * s, 1.6 * s); continue; }
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        c.strokeStyle = col; c.lineWidth = 0.85 * s; c.beginPath();
-        if (gl === 2) { c.moveTo(x - ca * 2.2 * s, y - sa * 2.2 * s); c.lineTo(x + ca * 2.2 * s, y + sa * 2.2 * s); }
-        else { const r1 = 1.4 * s; c.moveTo(x - ca * r1, y - sa * r1); c.lineTo(x + ca * r1, y + sa * r1); c.moveTo(x + sa * r1, y - ca * r1); c.lineTo(x - sa * r1, y + ca * r1); }
-        c.stroke();
+        const ck = (((d[i + 5] >> 4) * 16 + (d[i + 6] >> 4)) * 16 + (d[i + 7] >> 4)) * 32 + Math.round(a * 15);
+        if (gl === 1) {
+          const k = ck * 2; let G = groups.get(k); if (!G) groups.set(k, G = { p: new Path2D(), col: colorStr(d[i + 5], d[i + 6], d[i + 7], a), w: 0 });
+          G.p.rect(x - 0.8 * s, y - 0.8 * s, 1.6 * s, 1.6 * s); continue;
+        }
+        const wq = Math.max(1, Math.round(3.4 * s)), w = wq / 4, k = (ck * 16 + wq) * 2 + 1; let G = groups.get(k); if (!G) groups.set(k, G = { p: new Path2D(), col: colorStr(d[i + 5], d[i + 6], d[i + 7], a), w });
+        const ca = Math.cos(ang), sa = Math.sin(ang), p = G.p;
+        if (gl === 2) { p.moveTo(x - ca * 2.2 * s, y - sa * 2.2 * s); p.lineTo(x + ca * 2.2 * s, y + sa * 2.2 * s); }
+        else { const r1 = 1.4 * s; p.moveTo(x - ca * r1, y - sa * r1); p.lineTo(x + ca * r1, y + sa * r1); p.moveTo(x + sa * r1, y - ca * r1); p.lineTo(x - sa * r1, y + ca * r1); }
+      }
+      for (const G of groups.values()) {
+        if (G.w) { c.strokeStyle = G.col; c.lineWidth = G.w; c.stroke(G.p); } else { c.fillStyle = G.col; c.fill(G.p); }
       }
     };
-    const body = (c, B) => {
+    /* soft = true en las capas que luego se desenfocan mucho (6–7 px a baja resolución): ahí un cuadrado
+       de la misma área queda igual que un círculo tras el desenfoque y cuesta una sola llamada (fillRect). */
+    const body = (c, B, soft) => {
       const d = B.d;
       for (let i = 0, e = B.n * BD; i < e; i += BD) {
-        c.fillStyle = colorStr(d[i + 3], d[i + 4], d[i + 5], d[i + 6]); c.beginPath(); c.arc(d[i], d[i + 1], d[i + 2], 0, TAU); c.fill();
+        c.fillStyle = colorStr(d[i + 3], d[i + 4], d[i + 5], d[i + 6]);
+        if (soft) { const h = d[i + 2] * 0.886; c.fillRect(d[i] - h, d[i + 1] - h, h * 2, h * 2); }
+        else { c.beginPath(); c.arc(d[i], d[i + 1], d[i + 2], 0, TAU); c.fill(); }
       }
     };
     /* Desenfoque eficiente: se dibuja solo la caja de la flor, a media resolución, se desenfoca ahí
@@ -598,35 +653,46 @@ export class Flower {
         oc2.filter = 'blur(' + (pxc * ls).toFixed(2) + 'px)';
         oc2.drawImage(A, 0, 0, w, h, 0, 0, w, h); oc2.filter = 'none'; src = B;
       }
-      tgt.save(); tgt.imageSmoothingEnabled = true; tgt.imageSmoothingQuality = 'high';
+      // la imagen ya está desenfocada: el suavizado bilineal ('low') queda igual que 'high' y cuesta bastante menos
+      tgt.save(); tgt.imageSmoothingEnabled = true; tgt.imageSmoothingQuality = 'low';
       tgt.drawImage(src, 0, 0, w, h, x0, y0, w / ls, h / ls); tgt.restore();
     };
-    // micelio: crece desde el tallo cuando llega el viento
-    const mg = this.mycT0 === null ? 0 : smooth(0, 6, this.tr - this.mycT0);
-    const mCol = dark ? [184, 188, 160] : [74, 90, 69], pCol = dark ? [229, 138, 92] : [194, 86, 46];
-    ctx.lineCap = 'round';
-    for (const f of R.myc) {
-      const k = clamp((mg - f.birth - f.gen * 0.12) / 0.55, 0, 1); const n = Math.floor(f.pts.length * k); if (n < 2) continue;
-      const pp = f._p;
-      ctx.lineWidth = [1.05, 0.7, 0.45][f.gen]; ctx.strokeStyle = rgba(mCol, [0.62, 0.5, 0.4][f.gen]);
-      ctx.beginPath(); ctx.moveTo(pp[0], pp[1]); for (let i = 1; i < n; i++) ctx.lineTo(pp[i * 2], pp[i * 2 + 1]); ctx.stroke();
-      if (n === f.pts.length && f.gen >= 1) { const ex = pp[(n - 1) * 2], ey = pp[(n - 1) * 2 + 1]; ctx.fillStyle = f.polen ? rgba(pCol, 0.9) : rgba(mCol, 0.75); ctx.beginPath(); ctx.arc(ex, ey, f.polen ? 2.2 : 1.5, 0, TAU); ctx.fill(); }
-    }
-    // tallo: hilo fino que aparece a medida que la materia de la flor se deshace
+    /* Tallo: un solo hilo que baja desde la flor hasta la línea de relevo (yH, justo antes del fundido del
+       borde del Hero). Ahí lo continúa el micelio de la página desde el mismo punto y en la misma dirección:
+       un tallo que se convierte en micelio. Junto a la frase y los botones retrocede (más fino y tenue). */
+    const yH = vh - 65, KT = G.KT;
+    const keepT = (x, y) => { let f = 1; for (const q of KT) { const d = Math.hypot(Math.max(q[0] - x, 0, x - q[2]), Math.max(q[1] - y, 0, y - q[3])); if (d < 40) f = Math.min(f, d / 40); } return f; };
     const SM = R.stem;
+    let hand = null;
+    { const n3 = SM.length, yEnd = n3 >= 3 ? SM[n3 - 2] : 0, y0s = SM[1];   // corrección del largo (converge en uno o dos fotogramas)
+      /* solo con la flor quieta (ni abriéndose, ni cerrándose, ni ondeando) y unos pocos pasos por tamaño de pantalla:
+         cambiar el largo mueve el punto desde el que se mece la flor, y en plena animación se veía como un tirón */
+      const still = Math.abs(this.target - this.open) < 0.005 && this.fl === 0;
+      if (still && this.fixLeft > 0 && n3 >= 6 && yEnd > y0s + 10) { const want = vh - 55, fix = clamp((this.stemFix || 1) * (want - y0s) / (yEnd - y0s), 0.6, 1.8); if (Math.abs(fix - (this.stemFix || 1)) <= 0.01) this.fixLeft = 0; else { this.fixLeft--; this.stemFix = fix; if (!this.running() && !this._fixQ) this._fixQ = requestAnimationFrame(() => { this._fixQ = 0; this.redraw(); }); }   /* en pausa no hay bucle: un redibujado más */ } }
+    ctx.lineCap = 'round';
     for (let i = 3; i < SM.length; i += 3) {
-      const u = SM[i + 2];
-      ctx.strokeStyle = rgba(T.filament, 0.18 + 0.5 * smooth(0.12, 0.4, u)); ctx.lineWidth = 1.5 - 0.5 * u;
-      ctx.beginPath(); ctx.moveTo(SM[i - 3], SM[i - 2]); ctx.lineTo(SM[i], SM[i + 1]); ctx.stroke();
+      const u = SM[i + 2]; let x0 = SM[i - 3], y0 = SM[i - 2], x1 = SM[i], y1 = SM[i + 1];
+      if (y0 >= yH) break;
+      const last = y1 >= yH;
+      if (last) { const t2 = (yH - y0) / ((y1 - y0) || 1); x1 = x0 + (x1 - x0) * t2; y1 = yH; }
+      const kf = keepT((x0 + x1) / 2, (y0 + y1) / 2);
+      // al acercarse al relevo el tallo se atenúa un poco: se funde con el micelio de la página que lo continúa
+      ctx.strokeStyle = rgba(T.filament, (0.18 + 0.5 * smooth(0.12, 0.4, u)) * (0.25 + 0.75 * kf) * (1 - smooth(this._yCut - this._cutSpan, this._yCut, (y0 + y1) / 2))); ctx.lineWidth = (1.5 - 0.4 * u) * (0.6 + 0.4 * kf) * FS;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      if (last) { const l = Math.hypot(x1 - x0, y1 - y0) || 1; hand = [Math.round(x1), Math.round(yH), +((x1 - x0) / l).toFixed(2), +((y1 - y0) / l).toFixed(2)]; break; }
     }
-    blurred(c => { body(c, R.body[0]); marks(c, R.layers[0]); }, 2.4, ctx);
-    blurred(c => body(c, R.body[1]), 7, ctx);
+    // relevo (coordenadas del Hero): solo se publica si se mueve de verdad, para que el micelio no dé saltos
+    if (hand && (!this._hand || Math.abs(hand[0] - this._hand[0]) > 4 || Math.abs(hand[1] - this._hand[1]) > 4)) {
+      this._hand = hand; this.anchor._handoff = [hand]; dispatchEvent(new Event('fv-root'));
+    }
+    blurred(c => { body(c, R.body[0]); marks(c, R.layers[0]); }, 2.4 * FS, ctx);
+    blurred(c => body(c, R.body[1], true), 7 * FS, ctx);
     marks(ctx, R.layers[1]);
     // capa delantera: por delante del nombre solo con la flor abierta; al cerrarse pasa detrás del apellido
     const wF = smooth(0.4, 0.9, this.open);
     const front = (c, m) => {
       c.save(); c.globalAlpha = m;
-      c.strokeStyle = rgba(T.filament, 0.75); c.lineWidth = 0.9; c.beginPath();
+      c.strokeStyle = rgba(T.filament, 0.75); c.lineWidth = 0.9 * FS; c.beginPath();
       const ST = R.stamens;
       for (let i = 2; i < ST.length; i += 2) { const ax0 = ST[i - 2], ay0 = ST[i - 1], bx = ST[i], by = ST[i + 1]; if (Math.abs(ax0 - bx) > 18 || Math.abs(ay0 - by) > 18) continue; c.moveTo(ax0, ay0); c.lineTo(bx, by); }
       c.stroke();
@@ -637,13 +703,26 @@ export class Flower {
         c.restore();
       }
       c.restore();
-      c.save(); c.globalAlpha = m; blurred(cc => body(cc, R.body[2]), 6, c); c.restore();
+      c.save(); c.globalAlpha = m; blurred(cc => body(cc, R.body[2], true), 6 * FS, c); c.restore();
       c.save(); c.globalAlpha = m; marks(c, R.layers[2]); c.restore();
     };
     if (wF < 0.999) front(ctx, 1 - wF);
-    if (wF > 0.001) front(F, wF);
+    if (wF > 0.001) {
+      front(F, wF);
+      /* Por encima de la base del apellido la capa delantera pasa detrás de las letras: se copia esa franja
+         al lienzo de atrás y se borra del de delante (una copia, sin volver a dibujar la capa). */
+      const cy0 = Math.round(G.cut * dpr), fw = this.fcv.width;
+      if (cy0 > 0) {
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.fcv, 0, 0, fw, cy0, 0, 0, fw, cy0); ctx.restore();
+        F.save(); F.setTransform(1, 0, 0, 1, 0, 0); F.clearRect(0, 0, fw, cy0); F.restore();
+      }
+    }
     // la corriente: líneas detrás del nombre; algunas hojitas por delante
-    this.drawStream(ctx, F, vw, vh, ax, ay, U, T, hr);
+    this.drawStream(ctx, F, vw, vh, ax, ay, U, T, G);
+    // el borde inferior se funde con la página (dentro del lienzo: una máscara CSS frenaba el scroll)
+    const fh = 60, fg = ctx.createLinearGradient(0, vh - fh, 0, vh);
+    fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
+    for (const c of [ctx, F]) { c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = fg; c.fillRect(0, vh - fh, vw, fh); c.restore(); }
   }
 }
 
@@ -675,7 +754,8 @@ export class Lirio {
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.paused = readPaused();
     this.dark = document.documentElement.classList.contains('dark'); this.ts = 0; this.tp = 0; this.tr = 0; this.spd = 0; this.hover = false;
-    this.breezeT0 = this.paused ? -99 : null; this.dprCap = 2; this.ema = 6; this.slow = 0;
+    this.breezeT0 = this.paused ? -99 : null; this.dprCap = this.arch ? 1.5 : 2; this.ema = 6; this.slow = 0;
+    const dens = this.arch ? 0.6 : 1;   // en el arco la planta es pequeña: menos marcas, el mismo aspecto
     const R = rng(41);
     // tallo principal (dos tramos) y segundo racimo
     this.stem = [[this.base, [348, 440], [340, 220], [270, 120]], [[270, 120], [205, 28], [80, 36], [18, 178]]];
@@ -697,7 +777,7 @@ export class Lirio {
     // marcas de las hojas: guiones a lo largo de nervios paralelos, puntos y cruces
     for (const L of this.leaves) {
       L.s = [];
-      const n = Math.round(L.W * 26);
+      const n = Math.round(L.W * 26 * dens);
       for (let i = 0; i < n; i++) {
         const u = Math.pow(R(), 0.9), r = R(); let v = R() * 2 - 1, kind = 0;
         if (r < 0.42) { const lanes = [-0.78, -0.52, -0.26, 0, 0.26, 0.52, 0.78]; v = lanes[Math.floor(R() * 7)] + (R() - 0.5) * 0.05; kind = 2; }
@@ -712,7 +792,7 @@ export class Lirio {
       this.bells.push({ rac, t, sz, bud: i >= n - 2, pl: lerp(46, 26, i / (n - 1)) * (0.9 + R() * 0.2), side: i % 2 ? 1 : -1,
         w: 0.9 + R() * 0.5, ph: R() * TAU, s: [] }); } };
     addRac(1, 8, 44, 20); addRac(2, 6, 38, 18);
-    for (const b of this.bells) for (let i = 0; i < (b.bud ? 45 : 120); i++) {
+    for (const b of this.bells) for (let i = 0; i < Math.round((b.bud ? 45 : 120) * dens); i++) {
       const r = R(), sgn = R() < 0.5 ? -1 : 1;
       const rim = !b.bud && r < 0.2, edge = r >= 0.2 && r < 0.62;
       const xr = rim ? R() * 2 - 1 : edge ? sgn * (0.7 + 0.3 * Math.pow(R(), 0.6)) : sgn * Math.pow(R(), 1.6) * 0.8;
@@ -767,7 +847,7 @@ export class Lirio {
   }
   draw() {
     const sr = this.sec.getBoundingClientRect(), ar = this.anchor.getBoundingClientRect();
-    const pad = 70, cw = ar.width + pad * 2, ch = ar.height + pad * 2;
+    const pad = this.arch ? 36 : 70, cw = ar.width + pad * 2, ch = ar.height + pad * 2;
     const left = ar.left - sr.left - pad, top = ar.top - sr.top - pad;
     const cv = this.cv, ctx = this.ctx, dpr = Math.min(this.dprCap, devicePixelRatio || 1);
     if (cv.style.left !== left + 'px') { cv.style.left = left + 'px'; cv.style.top = top + 'px'; }
@@ -816,9 +896,13 @@ export class Lirio {
         pts.push([c, tg, w]); }
       const edge = (side) => pts.map(([c, tg, w], i) => cS(c[0] - tg[1] * w * side, c[1] + tg[0] * w * side, flut * (i / 24)));
       const e1 = edge(1), e2 = edge(-1).reverse();
-      ctx.save(); ctx.shadowColor = sh(T.leafGlow[0], T.leafGlow[1], T.leafGlow[2], 0.5); ctx.shadowBlur = 14 * K;
+      ctx.save();
+      if (this.arch) { ctx.lineJoin = 'round'; ctx.strokeStyle = sh(T.leafGlow[0], T.leafGlow[1], T.leafGlow[2], 0.07); ctx.lineWidth = 12 * K; }
+      else { ctx.shadowColor = sh(T.leafGlow[0], T.leafGlow[1], T.leafGlow[2], 0.5); ctx.shadowBlur = 14 * K; }
       ctx.fillStyle = sh(T.leafLit[0], T.leafLit[1], T.leafLit[2], this.dark ? 0.08 : 0.13);
-      ctx.beginPath(); e1.concat(e2).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.beginPath(); e1.concat(e2).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
+      if (this.arch) ctx.stroke();
+      ctx.fill(); ctx.restore();
       for (const m of L.s) {
         const i = m.u * 24, k0 = Math.min(23, i | 0), fr = i - k0, A = pts[k0], B = pts[k0 + 1];
         const cx = lerp(A[0][0], B[0][0], fr), cy = lerp(A[0][1], B[0][1], fr), tx = lerp(A[1][0], B[1][0], fr), ty = lerp(A[1][1], B[1][1], fr), w = lerp(A[2], B[2], fr);
@@ -861,7 +945,12 @@ export class Lirio {
       const rAt = b.bud ? (h) => sz * 0.4 * Math.pow(Math.sin(Math.PI * clamp(h, 0, 1)), 0.7) + 0.5
         : (h) => sz * (0.12 + 0.4 * Math.pow(Math.sin(Math.min(h, 0.72) / 0.72 * Math.PI / 2), 0.55) + 0.16 * Math.pow(Math.max(0, h - 0.72) / 0.28, 2));
       const lobe = (xr) => b.bud ? 0 : Math.pow(Math.abs(Math.sin((xr + 1) * Math.PI * 2.5)), 0.6) * sz * 0.12;
-      ctx.save(); ctx.shadowColor = sh(T.glow[0], T.glow[1], T.glow[2], this.dark ? 0.45 : 0.7); ctx.shadowBlur = 12 * K;
+      ctx.save();
+      if (this.arch) {   // halo con degradado radial: el shadowBlur por campana era lo que hacía ir a saltos
+        const gx = E[0], gy = E[1] + hb * 0.5, gr = sz * 0.95, gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        gg.addColorStop(0, sh(T.glow[0], T.glow[1], T.glow[2], this.dark ? 0.22 : 0.3)); gg.addColorStop(1, sh(T.glow[0], T.glow[1], T.glow[2], 0));
+        ctx.fillStyle = gg; ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      } else { ctx.shadowColor = sh(T.glow[0], T.glow[1], T.glow[2], this.dark ? 0.45 : 0.7); ctx.shadowBlur = 12 * K; }
       const bv = veil(E[0], E[1] + hb * 0.5); ctx.fillStyle = sh(T.bell[0], T.bell[1], T.bell[2], T.bellA * (0.35 + 0.65 * bv)); ctx.beginPath();
       const N = 18;
       for (let i = 0; i <= N; i++) { const h = i / N, p = loc(-rAt(h), h * hb); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }

@@ -1,52 +1,113 @@
 export const SECTIONS = [
   { id: "inicio", label: "Inicio" },
   { id: "sobre-mi", label: "Sobre mí" },
-  { id: "proyectos", label: "Proyectos" },
-  { id: "habilidades", label: "Habilidades" },
   { id: "trayectoria", label: "Trayectoria" },
+  { id: "proyectos", label: "Proyectos" },
   { id: "contacto", label: "Contacto" },
 ] as const;
 
-export const TOTAL = SECTIONS.length;
+/** El Hero (Inicio) es la introducción, no una sección numerada: Hola es la 01. */
+export const TOTAL = SECTIONS.length - 1;
+
+export const INTERESTS = ["Diseño", "Programación", "Videojuegos"];
+
+export type Entry = { when: string; title: string; place?: string; text?: string };
+
+/** Sin experiencia en desarrollo web todavía: se cuenta la experiencia en servicios y sistemas que aporta
+    al desarrollo. La entrada da el hilo común a las dos experiencias. */
+export const EXPERIENCE_INTRO =
+  "Conozco los servicios desde dentro: cómo se atienden, dónde fallan y cómo se mide su calidad. Es la mirada que llevo al desarrollo.";
+
+export const EXPERIENCE: Entry[] = [
+  {
+    when: "2025 – 2026",
+    title: "Departamento de calidad",
+    place: "Turbopos",
+    // confirmado por Alicia (29-nov)
+    text: "Llamadas a clientes para ofrecer el control de calidad, fichas de incidencias para el equipo correspondiente y generación de leads de venta.",
+  },
+  {
+    when: "2025 – 2026",
+    title: "Teleoperadora · Atención al cliente",
+    place: "Iberia",
+    text: "Atención telefónica y backoffice: gestión y resolución de incidencias del servicio.",
+  },
+];
+
+export const EDUCATION: Entry[] = [
+  {
+    when: "21 sep – 30 nov 2026",
+    title: "Desarrollo Web Full Stack con IA",
+    place: "The Bridge · Sevilla",
+    text: "Front-end, back-end, bases de datos, despliegue e integración de IA. Proyectos en equipo: Loopstock y Overlook.",
+  },
+];
+
+/** Aptitudes del CV. */
+export const SKILLS: { title: string; items: string[] }[] = [
+  { title: "Front-end", items: ["HTML", "CSS", "JavaScript", "React"] },
+  { title: "Back-end", items: ["Node.js", "APIs REST", "Swagger", "Postman"] },
+  { title: "Datos", items: ["MongoDB", "Supabase"] },
+  { title: "Herramientas e IA", items: ["Git y GitHub", "Figma", "Modelos de lenguaje", "Agentes de IA"] },
+  { title: "Personales", items: ["Atención al cliente", "Resolución de incidencias", "Trabajo en equipo", "Inglés C1", "Francés B1"] },
+];
 
 export type Project = {
   name: string;
   kind: string;
-  status: "terminado" | "en-desarrollo";
-  summary?: string;
-  tags?: string[];
-  pending?: boolean;
+  status: "Terminado" | "En desarrollo";
+  summary: string;
+  /** Tecnologías que usé yo en el proyecto (no las de todo el equipo). */
+  tags: string[];
+  /** Mi parte, solo con lo que respalda la documentación del proyecto. */
+  role?: string;
+  href?: string;
+  repo?: string;
 };
 
 export const PROJECTS: Project[] = [
   {
     name: "FrameWave",
-    kind: "Frontend · Explorador cinematográfico",
-    status: "terminado",
+    kind: "Personal · Explorador cinematográfico",
+    status: "Terminado",
     summary:
-      "Explorador cinematográfico construido sobre la API de TMDB, con visualización de información y mapas, e identidad visual editorial y cinematográfica.",
-    tags: ["JavaScript", "async/await", "API TMDB", "Leaflet", "Chart.js"],
+      "Explorador cinematográfico sobre la API de TMDB, con mapas, gráficas e identidad visual editorial.",
+    tags: ["JavaScript", "API TMDB", "Leaflet", "Chart.js"],
+    href: "https://aliciaperez01.github.io/FRAMEWAVE",
   },
-  { name: "Overlook", kind: "Proyecto final de curso", status: "terminado", pending: true },
-  { name: "Loopstock", kind: "Gestión de stock · Bases de datos", status: "terminado", pending: true },
-];
-
-export const CREATIVE_PROJECT = {
-  name: "ALTERN//LIFE",
-  kind: "Proyecto creativo y narrativo",
-  areas: ["Videojuegos", "Narrativa interactiva", "Creación de mundos", "Dirección visual"],
-};
-
-/** Rellenar cuando se confirmen. Vacíos = se muestra "por completar". */
-export const SKILL_GROUPS: { title: string; items: string[] }[] = [
-  { title: "Lenguajes", items: [] },
-  { title: "Frontend", items: [] },
-  { title: "Datos y backend", items: [] },
-  { title: "Herramientas", items: [] },
+  {
+    name: "Loopstock",
+    kind: "The Bridge · En pareja",
+    status: "Terminado",
+    summary:
+      "Gestión de inventario para una tienda de equipos DJ y producción musical: API REST con roles y una interfaz sin frameworks.",
+    // README del proyecto, «Equipo y reparto de responsabilidades»
+    role: "Módulo de productos: modelo y CRUD en la API, control y movimientos de stock, paginación del catálogo, dashboard y su documentación en Swagger.",
+    tags: ["Node.js", "Express", "MongoDB", "JavaScript", "Swagger"],
+    href: "https://loopstock-school.onrender.com/pages/login.html",
+    repo: "https://github.com/aliciaperez01/LOOPSTOCK",
+  },
+  {
+    name: "Overlook",
+    kind: "Proyecto final · En equipo",
+    status: "Terminado",
+    summary:
+      "Web de una cadena de seis hoteles con dos caras, Mirador para el huésped y Bosque para el equipo, sobre un mismo sistema de diseño.",
+    // confirmado por Alicia: directora de diseño (los README no nombran a cada integrante)
+    role: "Dirección de diseño: identidad visual y sistema de diseño compartido por las dos caras (tokens y Figma).",
+    tags: ["Figma", "Sistema de diseño", "Diseño UI"],
+  },
+  {
+    name: "ALTERN//LIFE",
+    kind: "Proyecto creativo · Videojuego narrativo",
+    status: "En desarrollo",
+    summary: "Historia sobre memoria e identidad: cuatro jóvenes conectados en ALTERN, una dimensión que se desmorona.",
+    tags: ["Narrativa", "Pixel art", "Dirección visual"],
+  },
 ];
 
 export const CONTACT_LINKS: { label: string; href?: string; value?: string }[] = [
-  { label: "Correo electrónico" },
-  { label: "GitHub" },
+  { label: "Email", href: "mailto:perezpecialicia@gmail.com", value: "perezpecialicia@gmail.com" },
   { label: "LinkedIn" },
+  { label: "GitHub", href: "https://github.com/aliciaperez01", value: "github.com/aliciaperez01" },
 ];

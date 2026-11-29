@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BrandMark } from "./BrandMark";
 import { SECTIONS } from "./content";
 import { readPaused, setPaused, subscribePaused } from "./flores/motion";
 
@@ -72,19 +73,39 @@ export function MotionToggle() {
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  // el nombre ya es el titular del Hero: en la cabecera solo aparece al dejar el Hero atrás
+  const [pastHero, setPastHero] = useState(false);
+  useEffect(() => {
+    const hero = document.getElementById("inicio");
+    if (!hero) return;
+    let raf = 0;
+    const check = () => { raf = 0; setPastHero(hero.getBoundingClientRect().bottom <= 64); };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    check();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); };
+  }, []);
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-10">
-        <a href="#inicio" className="flex items-baseline gap-2">
-          <span className="font-display text-xl">Alicia Pérez</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-polen" aria-hidden="true" />
+        <a href="#inicio" className="flex items-center gap-3" aria-label="Alicia Pérez · Inicio">
+          <BrandMark className="h-8 w-8 shrink-0" />
+          <span
+            aria-hidden="true"
+            className={`font-display text-xl transition-[opacity,transform] duration-500 motion-reduce:transition-none ${
+              pastHero ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1.5 opacity-0"
+            }`}
+          >
+            Alicia Pérez
+          </span>
         </a>
         <nav aria-label="Principal" className="hidden md:block">
           <ul className="flex items-center gap-7">
             {SECTIONS.slice(1).map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-                  <span className="mr-1.5 text-[0.65rem] tabular-nums opacity-60">{String(i + 2).padStart(2, "0")}</span>
+                  <span className="mr-1.5 text-[0.65rem] tabular-nums opacity-60">{String(i + 1).padStart(2, "0")}</span>
                   {s.label}
                 </a>
               </li>
@@ -111,7 +132,7 @@ export function Header() {
             {SECTIONS.map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} onClick={() => setOpen(false)} className="flex items-baseline gap-4 border-b border-border py-3 font-display text-2xl last:border-0">
-                  <span className="font-sans text-xs tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="w-5 font-sans text-xs tabular-nums text-muted-foreground">{i > 0 ? String(i).padStart(2, "0") : ""}</span>
                   {s.label}
                 </a>
               </li>

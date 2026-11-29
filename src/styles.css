@@ -197,21 +197,46 @@
    Flores vivas (fase 2e y 2f): Hero con la flor y Sobre mí con el lirio.
    Los lienzos van detrás del texto; el motor está en components/portfolio/flores.
    ------------------------------------------------------------------ */
-.fv-hero { position: relative; height: max(760px, 100svh); overflow: hidden; }
-.fv-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.fv-hero { position: relative; height: max(760px, 100svh); overflow: hidden;
+  --name-fs: clamp(88px, 14.5vw, 232px); --name-y: 46%; --flower-size: 210px; --flower-scale: 1;
+  /* composición editorial (propuesta B): nombre a la izquierda, «Pérez» desplazado y la flor bajo «ez» */
+  --name-x: 6vw; --flower-x: calc(var(--name-x) + var(--name-fs) * 2.8); }
+.fv-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block;
+  contain: strict; }
 .fv-back { z-index: 0; }
 .fv-front { z-index: 2; }
 .fv-name {
-  position: absolute; z-index: 1; left: 5vw; top: 110px; margin: 0;
-  font-family: var(--font-display); font-weight: 300; font-size: clamp(88px, 14.5vw, 232px);
+  position: absolute; z-index: 1; left: var(--name-x); top: var(--name-y); transform: translateY(-50%); margin: 0; text-align: left; white-space: nowrap;
+  font-family: var(--font-display); font-weight: 300; font-size: var(--name-fs);
   line-height: .9; letter-spacing: -0.035em; font-variation-settings: "opsz" 144;
 }
 .fv-name span { display: block; }
-.fv-name span + span { margin-left: 11vw; }
-.fv-anchor { position: absolute; left: 6%; top: 210px; width: 40%; height: 560px; }
-.fv-flower-btn { position: absolute; z-index: 3; left: 9%; top: 270px; width: 33%; height: 440px; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+.fv-name span + span { margin-left: 1.4em; }
+/* la flor acompaña al nombre desde abajo: la cabeza queda bajo «Pérez» (lo que sube por encima de su base
+   se dibuja detrás de las letras) y el tallo baja hacia el micelio. --flower-size: tamaño de la flor en px,
+   el mismo en todos los dispositivos para que la textura de las marcas se vea igual. */
+.fv-anchor { position: absolute; left: calc(var(--flower-x) - 20%); top: calc(var(--name-y) + var(--name-fs) * 0.9 - 285px); width: 40%; height: 620px; --flower-size: inherit; --flower-scale: inherit; }
+.fv-flower-btn { position: absolute; z-index: 3; left: calc(var(--flower-x) - 14%); top: calc(var(--name-y) + var(--name-fs) * 0.9 - 208px); width: 28%; height: 340px; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
 .fv-flower-btn:focus-visible { outline-offset: -30px; }
-.fv-htext { position: absolute; z-index: 3; left: 56%; top: 46%; width: min(520px, 38%); }
+/* escritorio: propuesta B más marcada. La flor se va a la derecha (más allá de «Pérez») y todo sube un poco,
+   así el tallo baja más largo hasta el micelio. Tablet y móvil no cambian. */
+@media (min-width: 1024px) {
+  .fv-hero { --name-y: 40%; --flower-x: 62vw; }
+  /* la flor queda junto a «Pérez», a media altura del apellido: más recorrido para el tallo */
+  .fv-anchor { top: calc(var(--name-y) + var(--name-fs) * 0.5 - 285px); }
+  .fv-flower-btn { top: calc(var(--name-y) + var(--name-fs) * 0.5 - 208px); }
+}
+/* áreas de trabajo: columna numerada arriba a la derecha; cada número con el color de un nodo del micelio */
+.fv-disc { position: absolute; z-index: 3; right: var(--name-x); top: calc(64px + 6%); margin: 0; padding: 4px 0 4px 18px; list-style: none;
+  display: grid; gap: 16px; border-left: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+  font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-foreground); }
+.fv-disc span { display: inline-block; width: 2.6em; font-variant-numeric: tabular-nums; }
+.fv-disc li:nth-child(1) span { color: var(--pizarra); } .fv-disc li:nth-child(2) span { color: var(--oliva); } .fv-disc li:nth-child(3) span { color: var(--polen-tinta); }
+.dark .fv-disc li:nth-child(1) span { color: var(--iris); } .dark .fv-disc li:nth-child(2) span { color: var(--lima); } .dark .fv-disc li:nth-child(3) span { color: var(--polen-claro); }
+.fv-htext { position: absolute; z-index: 3; left: var(--name-x); bottom: 14%; isolation: isolate; }
+/* claro suave bajo la frase y los botones: se leen aunque la flor pase por detrás */
+.fv-htext::before { content: ""; position: absolute; z-index: -1; inset: -36px -12%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--background) 90%, transparent) 45%, transparent); }
 .fv-idx { display: inline-flex; gap: 14px; align-items: center; }
 .fv-idx p { margin: 0; }
 .fv-idx i { width: 40px; height: 1px; background: var(--color-border); display: block; }
@@ -222,7 +247,8 @@
 .fv-wrap { position: relative; z-index: 1; margin: 0 auto; width: min(1320px, 88vw); }
 .fv-about-title { font-size: clamp(48px, 6.4vw, 92px); line-height: 1.02; margin: 36px 0 0; max-width: 980px; }
 .fv-lede { font-family: var(--font-display); font-style: italic; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.35; margin: 90px 0 0; max-width: 620px; color: var(--muted-foreground); }
-.fv-par { font-size: 17px; line-height: 1.8; margin: 80px 0 0; max-width: 540px; }
+/* párrafos alternos a izquierda y derecha (cada uno entra desde su lado), con más ancho de línea */
+.fv-par { font-size: 17px; line-height: 1.8; margin: 80px 0 0; max-width: 640px; }
 .fv-from-right.fv-par { margin-left: auto; margin-right: 4%; }
 .fv-from-left.fv-par { margin-left: 8%; }
 .fv-k { font-family: var(--font-display); font-style: italic; }
@@ -238,15 +264,18 @@
 .fv-lily { position: relative; width: 100%; max-width: 460px; aspect-ratio: 520 / 660; margin-left: auto; }
 .fv-lily-anchor { position: absolute; inset: 0; pointer-events: none; }
 /* si no cabe junto a la lista de enlaces, el lirio pasa debajo */
-@media (max-width: 1023px) { .fv-lily { max-width: 360px; } }
+@media (max-width: 1023px) { .fv-lily { max-width: 360px; } .fv-hero { --flower-scale: 0.75; --name-y: 40%; height: max(760px, 80svh); }   /* tablet: el mismo modelo, escalado, todo más arriba y sin hueco al final */
+  .fv-htext { bottom: auto; top: calc(var(--name-y) + var(--name-fs) * 0.9 + 200px); } }   /* los botones siguen a la flor, sin hueco */
 
 @media (max-width: 760px) {
-  .fv-hero { height: auto; padding: 96px 0 60px; }
-  .fv-name { position: relative; left: auto; top: auto; margin: 0 5vw; font-size: 23vw; }
-  .fv-name span + span { margin-left: 16vw; }
-  .fv-anchor { position: relative; left: auto; top: -60px; width: 100%; height: 380px; margin-bottom: -70px; }
-  .fv-flower-btn { left: 15%; top: 52%; width: 70%; height: 300px; transform: translateY(-50%); }
-  .fv-htext { position: relative; left: auto; top: auto; width: auto; margin: 0 6vw; }
+  .fv-hero { height: auto; padding: 96px 0 60px; display: flex; flex-direction: column; }   /* en columna: nombre, botones y áreas (la flor va por detrás, en absoluto) */
+  .fv-name { position: relative; left: auto; top: auto; transform: none; margin: 56px 0 0 var(--name-x); order: 1; }
+
+  .fv-hero { --name-fs: 23vw; --flower-scale: 0.6; --flower-x: calc(var(--name-x) + var(--name-fs) * 2.4); }   /* móvil: el mismo modelo, escalado */
+  .fv-anchor { left: calc(var(--flower-x) - 45%); top: calc(-18px + 41.4vw); width: 90%; height: 420px; }
+  .fv-flower-btn { left: calc(var(--flower-x) - 30%); top: calc(16px + 41.4vw); width: 60%; height: 300px; }
+  .fv-htext { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 200px var(--name-x) 0; order: 2; }
+  .fv-disc { position: relative; right: auto; top: auto; margin: 36px var(--name-x) 0; order: 3; }
   .fv-about { padding: 110px 0 120px; }
   .fv-lede { margin-top: 48px; }
   .fv-par, .fv-from-right.fv-par, .fv-from-left.fv-par { margin: 44px 0 0; max-width: none; }
@@ -257,15 +286,95 @@
 /* ---------- micelio que conecta las secciones: lienzo fijo detrás de todo el contenido ---------- */
 .myc-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
 
-/* ---------- firma de Contacto: «Alicia Pérez» con el lirio en arco por encima ---------- */
-.fv-sign { position: relative; display: inline-block; margin-top: clamp(240px, 27vw, 360px); }
-.fv-sign-name { position: relative; z-index: 1; margin: 0; font-family: var(--font-display); font-weight: 300;
-  font-size: clamp(56px, 9.5vw, 150px); line-height: .95; letter-spacing: -0.035em; font-variation-settings: "opsz" 144; }
-/* caja del lirio proporcional al nombre: la base queda a la derecha de «Pérez» y el arco cubre el nombre */
-.fv-sign .fv-lily { position: absolute; left: 34%; bottom: 0; width: 154%; max-width: none; margin: 0;
-  aspect-ratio: 520 / 660; transform: translateY(calc(9.1% + 22px)); }
-@media (max-width: 760px) {
-  .fv-sign { margin-top: 200px; }
-  .fv-sign-name { font-size: 17vw; }
-  .fv-sign .fv-lily { left: 24%; width: 120%; }
+/* ---------- Contacto: formulario junto al lirio ---------- */
+.fv-contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: end; margin-top: 96px; }
+.fv-contact .fv-lily { width: 100%; max-width: 520px; margin: 0 0 0 auto; }
+.fv-form { position: relative; z-index: 1; max-width: 560px; }
+.fv-field { margin-top: 28px; }
+.fv-field label { display: block; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-foreground); }
+.fv-field label span { color: var(--cta); }
+.fv-field input, .fv-field textarea {
+  display: block; width: 100%; margin-top: 8px; padding: 10px 0 12px; background: transparent; color: var(--foreground);
+  font-family: var(--font-display); font-size: 1.375rem; line-height: 1.4; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent);
+  border-radius: 0; transition: border-color .25s ease; }
+.fv-field textarea { resize: vertical; min-height: 8.5rem; font-size: 1.125rem; }
+.fv-field input:hover, .fv-field textarea:hover { border-bottom-color: color-mix(in srgb, var(--foreground) 50%, transparent); }
+.fv-field input:focus-visible, .fv-field textarea:focus-visible { outline: none; border-bottom-color: var(--foreground); box-shadow: 0 1px 0 0 var(--foreground); }
+.fv-field [aria-invalid="true"] { border-bottom-color: var(--destructive); }
+.fv-field-foot { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.fv-err { margin: 8px 0 0; font-size: 0.875rem; color: var(--destructive); }
+.fv-count { margin: 8px 0 0; font-size: 0.75rem; color: var(--muted-foreground); }
+.fv-status { min-height: 1.5em; margin: 18px 0 0; font-size: 0.875rem; color: var(--link); }
+.fv-status.is-error { color: var(--destructive); }
+.fv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 1023px) {
+  .fv-contact { grid-template-columns: 1fr; margin-top: 72px; }
+  .fv-contact .fv-lily { max-width: 360px; }
 }
+@media (max-width: 760px) { .fv-contact .fv-lily { max-width: 280px; } }
+
+/* ---------- 01 · Hola: retrato pendiente + presentación ---------- */
+.fv-hello { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 110px); align-items: center; margin-top: 56px; }
+.fv-hello .fv-about-title { margin: 0; }
+.fv-hello .fv-lede { margin-top: 24px; }
+.fv-hello .fv-par { margin: 28px 0 0; max-width: 620px; }
+.fv-portrait { position: relative; z-index: 1; margin: 0; aspect-ratio: 4 / 5; border-radius: 28px; display: grid; place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--foreground) 35%, transparent);
+  background: color-mix(in srgb, var(--surface, var(--background)) 70%, transparent); backdrop-filter: blur(2px); color: var(--muted-foreground); }
+
+/* ---------- 02 · Trayectoria: tres columnas ---------- */
+.fv-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); margin-top: 56px; }
+.fv-col { position: relative; z-index: 1; }
+.fv-col-title { display: flex; gap: 10px; align-items: baseline; margin: 0 0 28px; font-family: var(--font-display); font-size: clamp(26px, 2.4vw, 34px); letter-spacing: 0.02em; text-transform: uppercase; }
+.fv-col-title span { font-size: 0.7em; color: var(--cta); }
+
+/* ---------- 03 · Proyectos: tarjetas alternas que entran desde su lado ---------- */
+.fv-projects { display: flex; flex-direction: column; gap: clamp(56px, 8vw, 120px); margin-top: clamp(56px, 7vw, 96px); }
+.fv-pcard { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); width: min(980px, 100%); overflow: hidden;
+  border: 1px solid var(--color-border); border-radius: 6px; background: color-mix(in srgb, var(--background) 82%, transparent); backdrop-filter: blur(3px); }
+.fv-pcard.is-right { margin-left: auto; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.fv-pcard.is-right .fv-pshot { order: 2; }
+.fv-pshot { min-height: 280px; display: grid; place-items: center; color: var(--muted-foreground);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--foreground) 6%, transparent) 14px 15px); }
+.fv-pbody { padding: clamp(24px, 3vw, 40px); }
+.fv-anim .fv-pcard.fv-from-left { transform: translateX(-40vw); }
+.fv-anim .fv-pcard.fv-from-right { transform: translateX(40vw); }
+.fv-anim .fv-pcard.is-in { transform: none; }   /* debe ir después: si no, la tarjeta se quedaba desplazada */
+
+@media (max-width: 1023px) {
+  /* tablet: igual que escritorio (mismas proporciones 5:7 entre retrato y texto), solo con menos separación */
+  .fv-hello { gap: clamp(28px, 4.5vw, 48px); }
+  .fv-hello .fv-par { font-size: 16px; line-height: 1.7; }
+
+  .fv-cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  .fv-cols { grid-template-columns: 1fr; }
+
+  .fv-pcard, .fv-pcard.is-right { grid-template-columns: 1fr; }
+  .fv-pcard.is-right .fv-pshot { order: 0; }
+  .fv-pshot { min-height: 180px; }
+}
+/* solo se apila cuando ya no cabe en horizontal con buena lectura */
+@media (max-width: 599px) {
+  .fv-hello { grid-template-columns: 1fr; }
+  .fv-portrait { max-width: 300px; }
+}
+
+/* ---------- ALTERN//LIFE (en desarrollo): misma tarjeta, de noche, con grano hecho de las marcas de la flor
+   (puntos, guiones, cruces y algún «||») sobre un ruido fino. Textura estática: no anima ni cuesta al hacer scroll. ---------- */
+.fv-pcard.is-dev { --alt-ink: var(--crema); color: var(--alt-ink); border-color: color-mix(in srgb, var(--lima) 22%, transparent);
+  background-color: #0E1411; backdrop-filter: none;
+  background-image: radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--iris) 16%, transparent), transparent 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .84 0 0 0 0 .86 0 0 0 0 .55 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3Cg fill='%23D6DB8C' stroke='%23D6DB8C' stroke-linecap='round'%3E%3Crect x='2.5' y='37.2' width='1.2' height='1.2' opacity='0.32'/%3E%3Cpath d='M27.7 34.9m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(57 27.7 34.9)' stroke-width='.7' opacity='0.19'/%3E%3Cpath d='M33.3 47.8m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(37 33.3 47.8)' stroke-width='.7' opacity='0.53'/%3E%3Crect x='18.1' y='65.0' width='1.2' height='1.2' opacity='0.41'/%3E%3Crect x='158.7' y='4.5' width='1.2' height='1.2' opacity='0.22'/%3E%3Cpath d='M80.6 21.9m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(38 80.6 21.9)' stroke-width='.7' opacity='0.39'/%3E%3Crect x='78.3' y='110.2' width='1.2' height='1.2' opacity='0.26'/%3E%3Cpath d='M55.4 73.7m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(80 55.4 73.7)' stroke-width='.7' opacity='0.57'/%3E%3Cpath d='M1.1 109.1h3.2' transform='rotate(121 1.1 109.1)' stroke-width='.8' opacity='0.45'/%3E%3Cpath d='M18.6 68.6m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(53 18.6 68.6)' stroke-width='.7' opacity='0.44'/%3E%3Crect x='61.7' y='148.7' width='1.2' height='1.2' opacity='0.28'/%3E%3Crect x='1.7' y='113.8' width='1.2' height='1.2' opacity='0.52'/%3E%3Cpath d='M2.9 24.7h3.2' transform='rotate(173 2.9 24.7)' stroke-width='.8' opacity='0.57'/%3E%3Crect x='129.4' y='108.2' width='1.2' height='1.2' opacity='0.44'/%3E%3Cpath d='M69.0 80.6h3.2' transform='rotate(38 69.0 80.6)' stroke-width='.8' opacity='0.51'/%3E%3Crect x='6.1' y='86.9' width='1.2' height='1.2' opacity='0.33'/%3E%3Crect x='80.4' y='118.3' width='1.2' height='1.2' opacity='0.23'/%3E%3Cpath d='M31.3 18.9m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(85 31.3 18.9)' stroke-width='.7' opacity='0.27'/%3E%3Cpath d='M157.8 159.3m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(75 157.8 159.3)' stroke-width='.7' opacity='0.36'/%3E%3Crect x='42.7' y='8.2' width='1.2' height='1.2' opacity='0.27'/%3E%3Cpath d='M80.5 10.4m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(23 80.5 10.4)' stroke-width='.7' opacity='0.31'/%3E%3Cpath d='M4.7 11.1h3.2' transform='rotate(166 4.7 11.1)' stroke-width='.8' opacity='0.54'/%3E%3Cpath d='M104.0 87.1m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(35 104.0 87.1)' stroke-width='.7' opacity='0.37'/%3E%3Cpath d='M46.1 59.1h3.2' transform='rotate(177 46.1 59.1)' stroke-width='.8' opacity='0.42'/%3E%3Cpath d='M26.3 122.6h3.2' transform='rotate(72 26.3 122.6)' stroke-width='.8' opacity='0.21'/%3E%3Crect x='108.0' y='48.7' width='1.2' height='1.2' opacity='0.41'/%3E%3Crect x='43.1' y='122.7' width='1.2' height='1.2' opacity='0.29'/%3E%3Cpath d='M121.0 76.1h3.2' transform='rotate(80 121.0 76.1)' stroke-width='.8' opacity='0.42'/%3E%3Cpath d='M60.8 119.6m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(38 60.8 119.6)' stroke-width='.7' opacity='0.44'/%3E%3Crect x='55.0' y='6.9' width='1.2' height='1.2' opacity='0.32'/%3E%3Crect x='31.6' y='41.1' width='1.2' height='1.2' opacity='0.21'/%3E%3Crect x='102.5' y='74.5' width='1.2' height='1.2' opacity='0.24'/%3E%3Crect x='101.1' y='47.7' width='1.2' height='1.2' opacity='0.57'/%3E%3Cpath d='M157.9 36.9h3.2' transform='rotate(85 157.9 36.9)' stroke-width='.8' opacity='0.36'/%3E%3Crect x='84.1' y='88.4' width='1.2' height='1.2' opacity='0.40'/%3E%3Crect x='71.4' y='30.1' width='1.2' height='1.2' opacity='0.36'/%3E%3Cpath d='M69.9 72.9h3.2' transform='rotate(168 69.9 72.9)' stroke-width='.8' opacity='0.30'/%3E%3Crect x='106.0' y='79.2' width='1.2' height='1.2' opacity='0.44'/%3E%3Cpath d='M133.6 8.8h3.2' transform='rotate(149 133.6 8.8)' stroke-width='.8' opacity='0.26'/%3E%3Crect x='93.4' y='90.8' width='1.2' height='1.2' opacity='0.45'/%3E%3Cpath d='M79.6 42.6h3.2' transform='rotate(175 79.6 42.6)' stroke-width='.8' opacity='0.57'/%3E%3Crect x='92.2' y='120.0' width='1.2' height='1.2' opacity='0.27'/%3E%3Crect x='43.9' y='27.0' width='1.2' height='1.2' opacity='0.44'/%3E%3Crect x='73.6' y='105.3' width='1.2' height='1.2' opacity='0.19'/%3E%3Cpath d='M52.3 91.9m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(84 52.3 91.9)' stroke-width='.7' opacity='0.49'/%3E%3Cpath d='M99.4 61.2m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(48 99.4 61.2)' stroke-width='.7' opacity='0.37'/%3E%3Cpath d='M87.4 63.6h3.2' transform='rotate(91 87.4 63.6)' stroke-width='.8' opacity='0.56'/%3E%3Crect x='75.2' y='37.9' width='1.2' height='1.2' opacity='0.48'/%3E%3Cpath d='M26.3 0.7h3.2' transform='rotate(14 26.3 0.7)' stroke-width='.8' opacity='0.29'/%3E%3Crect x='18.3' y='33.9' width='1.2' height='1.2' opacity='0.54'/%3E%3Crect x='32.7' y='124.7' width='1.2' height='1.2' opacity='0.29'/%3E%3Cpath d='M75.6 58.9h3.2' transform='rotate(164 75.6 58.9)' stroke-width='.8' opacity='0.36'/%3E%3Crect x='136.9' y='48.8' width='1.2' height='1.2' opacity='0.33'/%3E%3Crect x='40.5' y='133.9' width='1.2' height='1.2' opacity='0.27'/%3E%3Cpath d='M27.4 133.0m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(81 27.4 133.0)' stroke-width='.7' opacity='0.21'/%3E%3Crect x='141.9' y='60.2' width='1.2' height='1.2' opacity='0.40'/%3E%3Crect x='94.4' y='144.6' width='1.2' height='1.2' opacity='0.28'/%3E%3Crect x='20.1' y='29.6' width='1.2' height='1.2' opacity='0.52'/%3E%3Cpath d='M94.4 39.7h3.2' transform='rotate(145 94.4 39.7)' stroke-width='.8' opacity='0.41'/%3E%3Cpath d='M114.2 13.9h3.2' transform='rotate(111 114.2 13.9)' stroke-width='.8' opacity='0.45'/%3E%3Crect x='31.3' y='152.2' width='1.2' height='1.2' opacity='0.22'/%3E%3Cpath d='M126.5 74.2h3.2' transform='rotate(125 126.5 74.2)' stroke-width='.8' opacity='0.26'/%3E%3Crect x='70.9' y='139.8' width='1.2' height='1.2' opacity='0.23'/%3E%3Crect x='136.1' y='83.8' width='1.2' height='1.2' opacity='0.28'/%3E%3Cpath d='M8.0 5.7h3.2' transform='rotate(164 8.0 5.7)' stroke-width='.8' opacity='0.47'/%3E%3Cpath d='M125.1 149.7h3.2' transform='rotate(6 125.1 149.7)' stroke-width='.8' opacity='0.32'/%3E%3Cpath d='M143.6 54.1h3.2' transform='rotate(39 143.6 54.1)' stroke-width='.8' opacity='0.37'/%3E%3Crect x='155.3' y='46.3' width='1.2' height='1.2' opacity='0.34'/%3E%3Cpath d='M110.6 112.6h3.2' transform='rotate(150 110.6 112.6)' stroke-width='.8' opacity='0.26'/%3E%3Cpath d='M28.8 72.2m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(75 28.8 72.2)' stroke-width='.7' opacity='0.54'/%3E%3Cpath d='M112.3 93.4m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(33 112.3 93.4)' stroke-width='.7' opacity='0.30'/%3E%3Crect x='63.6' y='44.7' width='1.2' height='1.2' opacity='0.53'/%3E%3Crect x='60.7' y='41.6' width='1.2' height='1.2' opacity='0.18'/%3E%3Crect x='115.8' y='100.1' width='1.2' height='1.2' opacity='0.36'/%3E%3Cpath d='M112.6 70.6h3.2' transform='rotate(64 112.6 70.6)' stroke-width='.8' opacity='0.51'/%3E%3Cpath d='M138.7 102.5m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(83 138.7 102.5)' stroke-width='.7' opacity='0.48'/%3E%3Cpath d='M138.1 8.7m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(84 138.1 8.7)' stroke-width='.7' opacity='0.47'/%3E%3Crect x='97.6' y='44.6' width='1.2' height='1.2' opacity='0.48'/%3E%3Cpath d='M124.1 44.6m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(20 124.1 44.6)' stroke-width='.7' opacity='0.31'/%3E%3Cpath d='M64.1 48.6m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(60 64.1 48.6)' stroke-width='.7' opacity='0.22'/%3E%3Cpath d='M127.6 122.8h3.2' transform='rotate(45 127.6 122.8)' stroke-width='.8' opacity='0.55'/%3E%3Cpath d='M48.8 71.5h3.2' transform='rotate(141 48.8 71.5)' stroke-width='.8' opacity='0.48'/%3E%3Crect x='147.1' y='13.7' width='1.2' height='1.2' opacity='0.35'/%3E%3Cpath d='M141.5 154.4m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(31 141.5 154.4)' stroke-width='.7' opacity='0.34'/%3E%3Cpath d='M67.1 12.2h3.2' transform='rotate(125 67.1 12.2)' stroke-width='.8' opacity='0.30'/%3E%3Cpath d='M36.9 119.6m-1.6 0h3.2m-1.6-1.6v3.2' transform='rotate(75 36.9 119.6)' stroke-width='.7' opacity='0.33'/%3E%3Cpath d='M108.3 47.7h3.2' transform='rotate(145 108.3 47.7)' stroke-width='.8' opacity='0.31'/%3E%3Crect x='56.7' y='149.4' width='1.2' height='1.2' opacity='0.35'/%3E%3Crect x='27.9' y='104.4' width='1.2' height='1.2' opacity='0.57'/%3E%3Crect x='152.6' y='11.5' width='1.2' height='1.2' opacity='0.21'/%3E%3Cpath d='M38 112v6m2.4-6v6' stroke-width='.9' opacity='.35'/%3E%3Cpath d='M124 30v6m2.4-6v6' stroke-width='.9' opacity='.3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 160px 160px; }
+.fv-pcard.is-dev .text-muted-foreground { color: var(--liquen); }
+.fv-pcard.is-dev .border-border { border-color: color-mix(in srgb, var(--crema) 22%, transparent); }
+.fv-pcard.is-dev .fv-pshot { background: none; }
+.fv-alt-mark { font-family: var(--font-display); font-size: clamp(88px, 11vw, 150px); line-height: 1; letter-spacing: -0.04em; color: var(--lima);
+  opacity: .85; text-shadow: 0 0 28px color-mix(in srgb, var(--lima) 35%, transparent); }
+.fv-devchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--lima); border: 1px dashed color-mix(in srgb, var(--lima) 55%, transparent); }
+.fv-cursor { width: 6px; height: 6px; border-radius: 50%; background: var(--polen-claro); animation: fv-blink 1.1s steps(2, jump-none) infinite; }
+@keyframes fv-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fv-cursor { animation: none; } }
+html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa también lo detiene */

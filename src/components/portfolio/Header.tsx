@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrandMark } from "./BrandMark";
-import { SECTIONS } from "./content";
+import { ORDER_MOBILE, SECTIONS } from "./content";
+import { useMobileLayout } from "./useMobileLayout";
 import { readPaused, setPaused, subscribePaused } from "./flores/motion";
 
 export function ThemeToggle() {
@@ -20,7 +21,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label={dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-      className="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:border-foreground/40"
+      className="group inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full border border-border transition-colors hover:border-foreground/40"
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
         <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.2" />
@@ -51,7 +52,7 @@ export function MotionToggle() {
         aria-pressed={paused}
         aria-label={paused ? "Reanudar la animación de las flores" : "Pausar la animación de las flores"}
         title={paused ? "Reanudar flores" : "Pausar flores"}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border transition-colors hover:border-foreground/40 aria-pressed:bg-foreground/5"
+        className="inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full border border-border transition-colors hover:border-foreground/40 aria-pressed:bg-foreground/5"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
           {paused ? (
@@ -71,15 +72,68 @@ export function MotionToggle() {
   );
 }
 
+/* Índice de progreso en móvil: una rama que crece de izquierda a derecha con el scroll (propuesta A).
+   En cada sección brota una hoja (alternando arriba y abajo), en la punta avanza un capullo y al llegar al
+   final el capullo se abre en flor. Mismo tono que el tallo, sin colores sueltos. SVG pequeño que solo se
+   revela con el scroll (sin animación propia). */
+const RAMA_Y = 7;
+function Rama({ p, w, fr }: { p: number; w: number; fr: number[] }) {
+  if (!w) return null;
+  // tallo ondulado y estable: medias ondas de 40 px con altura alterna
+  let d = `M0 ${RAMA_Y}`;
+  for (let x = 0, k = 0; x < w; x += 40, k++) d += ` Q${x + 20} ${RAMA_Y + (k % 2 ? 2 : -2)} ${Math.min(w, x + 40)} ${RAMA_Y}`;
+  const tip = Math.max(4, p * w), done = p > 0.985;   // al final del todo (el scroll no siempre llega a 1 exacto)
+  return (
+    <svg className="fv-rama" width={w} height={16} viewBox={`0 0 ${w} 16`}>
+      <path d={d} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} />
+      {fr.map((f, i) => {
+        if (p < f) return null;
+        const x = f * w, up = i % 2 === 0;
+        return (
+          <g key={i} className="fv-brote">
+            <ellipse className="fv-hoja" cx={x + 4} cy={RAMA_Y + (up ? -4 : 4)} rx={6} ry={2.4} transform={`rotate(${up ? -30 : 30} ${x + 4} ${RAMA_Y + (up ? -4 : 4)})`} />
+          </g>
+        );
+      })}
+      {/* el capullo se desplaza con transform (con transición), al mismo paso que el tallo */}
+      {!done && p > 0.01 && <ellipse className="fv-capullo" cx={0} cy={RAMA_Y} rx={3.2} ry={2.2} style={{ transform: `translateX(${tip}px)` }} />}
+      {done && (
+        <g className="fv-flor" transform={`translate(${w - 10} ${RAMA_Y})`}>
+          <g className="fv-brote">
+          {[0, 60, 120, 180, 240, 300].map((a) => <ellipse key={a} cx={0} cy={-3.6} rx={1.9} ry={3.6} transform={`rotate(${a})`} />)}
+          <circle r={1.8} />
+          </g>
+        </g>
+      )}
+    </svg>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
   // el nombre ya es el titular del Hero: en la cabecera solo aparece al dejar el Hero atrás
   const [pastHero, setPastHero] = useState(false);
+  // móvil: índice de progreso (línea fina como el micelio) con la sección en la que estás
+  const mobile = useMobileLayout();
+  const [prog, setProg] = useState({ p: 0, n: 0, label: "", w: 0, fr: [] as number[] });
   useEffect(() => {
     const hero = document.getElementById("inicio");
     if (!hero) return;
     let raf = 0;
-    const check = () => { raf = 0; setPastHero(hero.getBoundingClientRect().bottom <= 64); };
+    const check = () => {
+      raf = 0; setPastHero(hero.getBoundingClientRect().bottom <= 64);
+      const max = document.documentElement.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, scrollY / max) : 0;
+      let n = 0, label = "";
+      const fr: number[] = [];   // dónde empieza cada sección dentro del recorrido (0–1): ahí brota su nodo
+      ORDER_MOBILE.forEach((id, i) => {
+        const el = document.getElementById(id); if (!el) return;
+        const top = el.getBoundingClientRect().top;
+        fr.push(max > 0 ? Math.min(0.97, Math.max(0.02, (top + scrollY - 90) / max)) : 0);
+        if (top <= 90) { n = i + 1; label = SECTIONS.find((s) => s.id === id)?.label ?? ""; }
+      });
+      const w = innerWidth;
+      setProg((o) => (Math.abs(o.p - p) > 0.004 || o.n !== n || o.w !== w ? { p, n, label, w, fr } : o));
+    };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
     check();
     addEventListener("scroll", onScroll, { passive: true });
@@ -117,7 +171,7 @@ export function Header() {
           <MotionToggle />
           <button
             type="button"
-            className="eyebrow md:hidden"
+            className="eyebrow inline-flex min-h-11 items-center px-2 md:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
             onClick={() => setOpen((o) => !o)}
@@ -126,10 +180,19 @@ export function Header() {
           </button>
         </div>
       </div>
+      {/* siempre montado en móvil: entra con un fundido y la rama crece desde 0 (antes aparecía de golpe ya rellena) */}
+      {mobile && (
+        <div className={`fv-progress${prog.n > 0 ? " is-on" : ""}`} aria-hidden="true">
+          <Rama p={prog.n > 0 ? prog.p : 0} w={prog.w} fr={prog.n > 0 ? prog.fr : []} />
+          <span>
+            {String(prog.n).padStart(2, "0")} · {prog.label}
+          </span>
+        </div>
+      )}
       {open && (
         <nav id="menu-movil" aria-label="Móvil" className="border-t border-border bg-background md:hidden">
           <ul className="px-6 py-4">
-            {SECTIONS.map((s, i) => (
+            {(mobile ? [SECTIONS[0], ...ORDER_MOBILE.map((id) => SECTIONS.find((s) => s.id === id)!)] : SECTIONS).map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} onClick={() => setOpen(false)} className="flex items-baseline gap-4 border-b border-border py-3 font-display text-2xl last:border-0">
                   <span className="w-5 font-sans text-xs tabular-nums text-muted-foreground">{i > 0 ? String(i).padStart(2, "0") : ""}</span>

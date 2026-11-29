@@ -6,6 +6,11 @@ export const SECTIONS = [
   { id: "contacto", label: "Contacto" },
 ] as const;
 
+/** Orden de las secciones (sin el Hero). En móvil, Proyectos va primero: es lo que busca quien evalúa. */
+export const ORDER_DESKTOP = ["sobre-mi", "trayectoria", "proyectos", "contacto"] as const;
+export const ORDER_MOBILE = ["proyectos", "sobre-mi", "trayectoria", "contacto"] as const;
+export type SectionId = (typeof ORDER_DESKTOP)[number];
+
 /** El Hero (Inicio) es la introducción, no una sección numerada: Hola es la 01. */
 export const TOTAL = SECTIONS.length - 1;
 
@@ -63,20 +68,27 @@ export type Project = {
   role?: string;
   href?: string;
   repo?: string;
+  /** Captura del proyecto (en public/proyectos); sin ella, la tarjeta muestra «Captura próximamente». */
+  shot?: { src: string; alt: string };
+  /** Estilo de la tarjeta, tomado del diseño de cada proyecto (colores y tipografía de su web). */
+  theme: "framewave" | "loopstock" | "overlook" | "altern";
 };
 
 export const PROJECTS: Project[] = [
   {
     name: "FrameWave",
+    theme: "framewave",
     kind: "Personal · Explorador cinematográfico",
     status: "Terminado",
     summary:
       "Explorador cinematográfico sobre la API de TMDB, con mapas, gráficas e identidad visual editorial.",
     tags: ["JavaScript", "API TMDB", "Leaflet", "Chart.js"],
     href: "https://aliciaperez01.github.io/FRAMEWAVE",
+    shot: { src: "/proyectos/framewave-portada-v2.jpg", alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
   },
   {
     name: "Loopstock",
+    theme: "loopstock",
     kind: "The Bridge · En pareja",
     status: "Terminado",
     summary:
@@ -85,20 +97,24 @@ export const PROJECTS: Project[] = [
     role: "Módulo de productos: modelo y CRUD en la API, control y movimientos de stock, paginación del catálogo, dashboard y su documentación en Swagger.",
     tags: ["Node.js", "Express", "MongoDB", "JavaScript", "Swagger"],
     href: "https://loopstock-school.onrender.com/pages/login.html",
-    repo: "https://github.com/aliciaperez01/LOOPSTOCK",
+    shot: { src: "/proyectos/loopstock-panel-v2.jpg", alt: "Loopstock en modo oscuro: centro de control con productos, unidades en stock, stock bajo, valor del inventario y alertas" },
   },
   {
     name: "Overlook",
+    theme: "overlook",
     kind: "Proyecto final · En equipo",
     status: "Terminado",
     summary:
-      "Web de una cadena de seis hoteles con dos caras, Mirador para el huésped y Bosque para el equipo, sobre un mismo sistema de diseño.",
+      "Web de una cadena de más de 30 hoteles con dos caras, Mirador para el huésped y Bosque para el equipo, sobre un mismo sistema de diseño.",
     // confirmado por Alicia: directora de diseño (los README no nombran a cada integrante)
     role: "Dirección de diseño: identidad visual y sistema de diseño compartido por las dos caras (tokens y Figma).",
     tags: ["Figma", "Sistema de diseño", "Diseño UI"],
+    href: "https://thebridgehotelnetwork.netlify.app/",
+    shot: { src: "/proyectos/overlook-portada-v2.jpg", alt: "Overlook en modo oscuro: portada «Un mirador sobre la ciudad» con la fachada del hotel y sus ventanas encendidas" },
   },
   {
     name: "ALTERN//LIFE",
+    theme: "altern",
     kind: "Proyecto creativo · Videojuego narrativo",
     status: "En desarrollo",
     summary: "Historia sobre memoria e identidad: cuatro jóvenes conectados en ALTERN, una dimensión que se desmorona.",

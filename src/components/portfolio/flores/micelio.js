@@ -147,7 +147,9 @@ export class Micelio {
         const hr = hero.getBoundingClientRect(), vh = innerHeight;
         const U = clamp(Math.min(vw * 0.11, Math.min(vh, 1000) * 0.2), 64, 180);
         g.at = [hr.left, hr.top + sy];
-        const docH = Math.round(document.documentElement.scrollHeight / 40), key = `${Math.round(U)}|${hand[0][0]}|${vw}|${docH}`;
+        // el orden de las secciones cambia en móvil (Proyectos primero): entra en la clave para rehacer los nervios de fondo
+        const order = ["#sobre-mi", "#trayectoria", "#proyectos", "#contacto"].map((s) => { const e = document.querySelector(s); return e ? Math.round((e.getBoundingClientRect().top + sy) / 50) : 0; }).join(",");
+        const docH = Math.round(document.documentElement.scrollHeight / 400), key = `${Math.round(U)}|${vw}|${docH}|${order}`;   // sin la x del tallo: su balanceo no rehace la red (solo el tamaño de la página)
         if (key !== g.key) {
           /* Desde el final del tallo, en tres planos de profundidad:
              - la continuación del tallo y dos nervios en el plano del foco (con ramas);
@@ -172,7 +174,8 @@ export class Micelio {
           ], 0.5);   // la mitad de ramas: menos nervios
           const secs = ["#sobre-mi", "#trayectoria", "#proyectos", "#contacto"].map((s) => document.querySelector(s));
           if (secs.every(Boolean)) {
-            const S = secs.map((e) => { const r = e.getBoundingClientRect(); return [r.top + sy, r.height]; });
+            // por posición en la página: los nervios bajan sección a sección, sea cual sea el orden
+            const S = secs.map((e) => { const r = e.getBoundingClientRect(); return [r.top + sy, r.height]; }).sort((a, b) => a[0] - b[0]);
             const W = (fx, si, fy, z) => [(vw * fx - g.at[0]) / U, (S[si][0] + S[si][1] * fy - g.at[1]) / U, z];
             fils.push(...makeConnector(5, p0, [W(0.84, 0, 0.45, -1.3), W(0.1, 1, 0.5, -1.4), W(0.9, 2, 0.25, -1.3), W(0.1, 2, 0.6, -1.5), W(0.82, 3, 0.35, -1.3)]));
             fils.push(...makeConnector(6, p0, [W(0.12, 0, 0.7, -1.9), W(0.92, 1, 0.35, -2.0), W(0.12, 2, 0.4, -1.9), W(0.88, 2, 0.8, -2.0), W(0.18, 3, 0.5, -1.9)]));
@@ -244,9 +247,13 @@ export class Micelio {
     /* En el Hero solo está la flor: el micelio de la página empieza en su borde inferior (enter). La única
        excepción es la continuación del tallo (f.free): nace en el relevo, en la línea del tallo, pero solo se ve
        a partir del borde del Hero (join), así no pisa el final del tallo, que se difumina antes. */
-    const topY = this.top - sy, enter = (y) => smooth(topY, topY + 120, y), join = vw > 760 ? (y) => smooth(topY - 45, topY + 25, y) : (y) => smooth(topY - 10, topY + 80, y);   // escritorio y tablet: arranca un poco antes
-    if (topY - 45 > vh) return;                        // todavía en el Hero: no hay nada que dibujar
-    ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, topY - (vw > 760 ? 45 : 10)), vw, vh); ctx.clip();   // nada por encima del borde del Hero
+    // móvil: el micelio asoma ya bajo la lista de áreas del Hero (50 px antes del borde) con un fundido largo,
+    // sin bloque oscuro ni corte; escritorio y tablet, como estaban
+    const mob = vw <= 760, topY = this.top - sy, t0 = mob ? topY - 50 : topY;
+    const enter = (y) => smooth(t0, t0 + (mob ? 170 : 120), y);
+    const join = mob ? (y) => smooth(t0, t0 + 110, y) : (y) => smooth(topY - 45, topY + 25, y);
+    if (Math.min(t0, topY - 45) > vh) return;          // todavía en el Hero: no hay nada que dibujar
+    ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, mob ? t0 - 2 : topY - 45), vw, vh); ctx.clip();   // nada por encima del arranque (en móvil, bajo la lista)
     const col = (c, a) => "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a.toFixed(3) + ")";
     const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 

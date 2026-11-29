@@ -334,11 +334,15 @@
   border: 1px solid var(--color-border); border-radius: 6px; background: color-mix(in srgb, var(--background) 82%, transparent); backdrop-filter: blur(3px); }
 .fv-pcard.is-right { margin-left: auto; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 .fv-pcard.is-right .fv-pshot { order: 2; }
+.fv-pshot.has-img { background: none; overflow: hidden; }
+.fv-pshot.has-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }   /* centrada */
 .fv-pshot { min-height: 280px; display: grid; place-items: center; color: var(--muted-foreground);
   background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--foreground) 6%, transparent) 14px 15px); }
 .fv-pbody { padding: clamp(24px, 3vw, 40px); }
-.fv-anim .fv-pcard.fv-from-left { transform: translateX(-40vw); }
-.fv-anim .fv-pcard.fv-from-right { transform: translateX(40vw); }
+/* entrada segura: las tarjetas nunca quedan ocultas (opacidad 1); solo se desplazan un poco y se colocan al entrar */
+.fv-anim .fv-pcard { opacity: 1; }
+.fv-anim .fv-pcard.fv-from-left { transform: translateX(-6vw); }
+.fv-anim .fv-pcard.fv-from-right { transform: translateX(6vw); }
 .fv-anim .fv-pcard.is-in { transform: none; }   /* debe ir después: si no, la tarjeta se quedaba desplazada */
 
 @media (max-width: 1023px) {
@@ -378,3 +382,162 @@
 @keyframes fv-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fv-cursor { animation: none; } }
 html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa también lo detiene */
+
+/* ======================= Móvil (≤ 760 px): recorrido por prioridad (propuesta B) =======================
+   Proyectos primero (orden real del DOM), carrusel, acordeones, barra inferior e índice de progreso.
+   Escritorio y tablet no cambian. */
+.fv-fold summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+  min-height: 48px; margin: 0; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); }
+.fv-fold summary::-webkit-details-marker { display: none; }
+.fv-fold summary h3 { margin: 0; font: inherit; display: flex; gap: 10px; align-items: baseline; }
+.fv-fold summary i { width: 12px; height: 12px; position: relative; flex: none; }
+.fv-fold summary i::before, .fv-fold summary i::after { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 1.5px; background: var(--cta); transition: transform .25s ease; }
+.fv-fold summary i::after { transform: rotate(90deg); }
+.fv-fold[open] summary i::after { transform: rotate(0deg); }
+.fv-fold summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.fv-fold-body { padding-top: 20px; }
+.fv-fold + .fv-fold, .fv-cols .fv-fold { margin-bottom: 8px; }
+
+.fv-car-ctl, .fv-mbar { display: none; }
+
+@media (max-width: 760px) {
+  /* entradas sin desplazamiento lateral: en una pantalla estrecha, solo fundido y una subida corta */
+  .fv-anim .fv-from-left, .fv-anim .fv-from-right { transform: translateY(24px); }
+
+  /* Trayectoria: acordeones apilados con poco espacio entre ellos */
+  .fv-cols { gap: 8px; margin-top: 32px; }
+  .fv-cols > .space-y-14 { margin-top: 0; }
+  .fv-cols > .space-y-14 > * + * { margin-top: 8px; }
+
+  /* Proyectos: carrusel con ajuste, la siguiente tarjeta asoma */
+  .fv-car { flex-direction: row; gap: 16px; margin-top: 32px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 0;
+    overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px; }
+  .fv-car::-webkit-scrollbar { display: none; }
+  .fv-car:focus-visible { outline: 2px solid var(--ring); outline-offset: 6px; }
+  .fv-car .fv-pcard, .fv-car .fv-pcard.is-right { flex: 0 0 86%; width: auto; margin: 0; scroll-snap-align: start; grid-template-columns: 1fr; }
+  .fv-car .fv-pcard.is-right .fv-pshot { order: 0; }
+  .fv-car .fv-pshot { min-height: 150px; }
+  .fv-car-ctl { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+  .fv-car-ctl p { margin: 0; font-size: 0.8rem; letter-spacing: .2em; color: var(--muted-foreground); }
+  /* sin borde: solo la flecha dibujada (FlechaRizo), con 48 px de zona táctil */
+  .fv-car-ctl button { width: 64px; height: 48px; border-radius: 12px; border: 0; display: grid; place-items: center; padding: 0;
+    background: transparent; color: var(--foreground); font-size: 1.1rem; }
+  .fv-car-ctl button:disabled { opacity: .35; }
+  .fv-flecha { width: 52px; height: 36px; overflow: visible; }
+  .fv-flecha.is-prev { transform: scaleX(-1); }
+  .fv-flecha path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .fv-car-ctl button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+  /* barra inferior fija: aparece al dejar el Hero y se oculta en Contacto */
+  .fv-mbar { display: flex; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+    gap: 8px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--background) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); backdrop-filter: blur(6px);
+    transform: translateY(140%); transition: transform .35s ease; }
+  .fv-mbar.is-on { transform: none; }
+  .fv-mbar a { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; color: var(--foreground); }
+  .fv-mbar a.fv-mbar-cta { background: var(--cta); color: var(--cta-foreground); }
+  .fv-mbar a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .fv-mbar { transition: none; } }
+  /* índice de progreso bajo la cabecera: línea fina (lima) que avanza con el scroll y la sección actual */
+  .fv-progress { position: absolute; left: 0; right: 0; bottom: -8px; height: 16px; pointer-events: none; }
+  /* rama: tallo que crece, una hoja por sección, capullo en la punta y flor al final (tono oliva / lima) */
+  .fv-rama { position: absolute; left: 0; top: 0; overflow: visible; }
+  /* entrada fluida: el índice aparece con un fundido, la rama crece suave hasta donde vas y cada hoja (y la flor) brota */
+  .fv-progress { opacity: 0; transition: opacity .6s ease; }
+  .fv-progress.is-on { opacity: 1; }
+  .fv-rama path { transition: stroke-dashoffset .7s cubic-bezier(.22, 1, .36, 1); }
+  .fv-capullo { transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+  .fv-brote { transform-box: fill-box; transform-origin: center; animation: fv-brote .6s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes fv-brote { from { opacity: 0; transform: scale(.2); } }
+  @media (prefers-reduced-motion: reduce) { .fv-progress, .fv-rama path, .fv-capullo { transition: none; } .fv-brote { animation: none; } }
+  .fv-rama path { fill: none; stroke: var(--oliva); stroke-width: 1.6; stroke-linecap: round; }
+  .fv-hoja { fill: var(--oliva); opacity: .85; }
+  .fv-capullo { fill: var(--crema); stroke: var(--oliva); stroke-width: .8; }
+  .fv-flor ellipse { fill: var(--crema); stroke: var(--oliva); stroke-width: .6; } .fv-flor circle { fill: var(--polen); }
+  .dark .fv-rama path { stroke: var(--lima); } .dark .fv-hoja { fill: var(--lima); } .dark .fv-capullo, .dark .fv-flor ellipse { stroke: var(--lima); } .dark .fv-flor circle { fill: var(--polen-claro); }
+  .fv-progress span { position: absolute; right: 16px; top: 14px; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted-foreground); background: color-mix(in srgb, var(--background) 85%, transparent); }
+  /* zonas táctiles de al menos 44 px en los enlaces de texto */
+  .fv-pcard a, #contacto ul a, header a[href="#inicio"] { min-height: 44px; display: inline-flex; align-items: center; }
+  /* el pie no queda tapado por la barra */
+  footer { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+
+/* ======================= Tarjetas de proyecto con el estilo de cada proyecto (tarjeta cartel) =======================
+   Cada tarjeta toma colores y tipografía de su web (tomados de sus capturas). Son oscuras en los dos temas, como
+   sus capturas. Resumen en tres líneas + «Leer más» (ventana nativa con el texto completo). */
+.fv-pcard[class*="t-"] { --p-bg: #141C17; --p-ink: var(--crema); --p-muted: var(--liquen); --p-accent: var(--lima);
+  --p-title: var(--font-display); --p-title-tt: none; --p-title-ls: -0.01em; --p-tag-r: 999px;
+  background-color: var(--p-bg); color: var(--p-ink); border-color: color-mix(in srgb, var(--p-accent) 35%, transparent); backdrop-filter: none; }
+.fv-pcard.t-framewave{ --p-bg: #14121f; --p-ink: #EDE8D2; --p-muted: #cfc4d6; --p-accent: #c06c9a; }
+.fv-pcard.t-loopstock{ --p-bg: #16202a; --p-ink: #e8f1ee; --p-muted: #b9c8c2; --p-accent: #2fb38a;
+  --p-title: var(--font-sans, system-ui), sans-serif; --p-title-tt: uppercase; --p-title-ls: 0.12em; --p-tag-r: 4px; }
+.fv-pcard.t-overlook{ --p-bg: #121A17; --p-ink: #EDEFEA; --p-muted: #b8bca0; --p-accent: #E0A548; }
+.fv-pcard.t-altern{ --p-bg: #0E1411; --p-accent: var(--lima); }   /* conserva su grano (background-image de .is-dev) */
+.fv-pcard[class*="t-"] .fv-pbody { display: flex; flex-direction: column; }
+.fv-pmeta { margin: 0; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--p-muted); }
+.fv-ptitle { margin: 12px 0 0; font-family: var(--p-title); text-transform: var(--p-title-tt); letter-spacing: var(--p-title-ls);
+  font-size: clamp(28px, 3vw, 40px); line-height: 1.05; color: var(--p-ink); }
+.t-loopstock .fv-ptitle { font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; }
+.fv-psum { margin: 16px 0 0; line-height: 1.6; color: var(--p-ink);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.fv-pmore { align-self: flex-start; margin-top: 8px; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer;
+  font-size: 0.9rem; color: var(--p-accent); text-decoration: underline; text-underline-offset: 4px; }
+.fv-pmore:focus-visible, .fv-plink:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
+.fv-ptags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.fv-ptags li { padding: 4px 12px; border-radius: var(--p-tag-r); font-size: 0.75rem; color: var(--p-muted);
+  border: 1px solid color-mix(in srgb, var(--p-accent) 45%, transparent); }
+.t-loopstock .fv-ptags li { border: 0; background: #253441; }
+.fv-plink { margin-top: auto; padding-top: 20px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-size: 0.9rem; color: var(--p-ink); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 760px) {
+  /* cartel: captura arriba en una franja fija y centrada; todas las tarjetas a la misma altura */
+  .fv-car { align-items: flex-start; }   /* cada tarjeta se despliega sola */
+  .fv-car .fv-pcard[class*="t-"] { min-height: var(--card-h, auto); }   /* altura base común (medida en Projects) */
+  .fv-car .fv-pcard[class*="t-"] { display: flex; flex-direction: column; }
+  .fv-car .fv-pshot { min-height: 0; aspect-ratio: 16 / 10; flex: none; }
+  .fv-car .fv-pbody { flex: 1; padding: 20px; }
+}
+
+/* fundido entre la captura y el cuerpo de la tarjeta (hacia el color del proyecto) */
+.fv-pshot.has-img { position: relative; }
+.fv-pshot.has-img::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to right, transparent 62%, var(--p-bg)); }
+.fv-pcard.is-right .fv-pshot.has-img::after { background: linear-gradient(to left, transparent 62%, var(--p-bg)); }
+/* «Leer más» despliega la tarjeta */
+.fv-psum.is-open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.fv-prole { margin: 14px 0 0; font-size: 0.9rem; line-height: 1.6; color: var(--p-ink); }
+/* «Leer más» y «Visitar web»: sin píldora; al pasar el ratón la línea de debajo tiembla como una cuerda donde está
+   el cursor y vuelve sola a estar recta (componente Cuerda). Con movimiento reducido solo se engrosa. */
+.fv-pmore, .fv-plink { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 0; padding: 0 0 8px;
+  border: 0; border-radius: 0; background: none; text-decoration: none; }
+.fv-plink { align-self: flex-start; }
+.fv-ptags { margin-bottom: 16px; }   /* separación con «Visitar web» (que ya no lleva relleno arriba) */
+.fv-cuerda { position: absolute; left: 0; bottom: 2px; width: 100%; height: 12px; overflow: visible; pointer-events: none; }
+.fv-cuerda path { fill: none; stroke: var(--p-accent); stroke-width: 1.3; stroke-linecap: round; transition: stroke-width .2s ease; }
+@media (prefers-reduced-motion: reduce) { .fv-pmore:hover .fv-cuerda path, .fv-plink:hover .fv-cuerda path { stroke-width: 2.4; } .fv-cuerda path { transition: none; } }
+@media (max-width: 760px) {
+  .fv-pshot.has-img::after, .fv-pcard.is-right .fv-pshot.has-img::after { background: linear-gradient(to bottom, transparent 55%, var(--p-bg)); }
+}
+
+/* ---------- Borde de las tarjetas de proyecto: luz que nace en la captura y se apaga hacia el texto ----------
+   Anillo de 1 px dibujado con un pseudoelemento enmascarado (no toca el fondo ni el grano de ALTERN).
+   La luz va desde el lado de la captura: izquierda, derecha (.is-right) o arriba (móvil). Al pasar el ratón
+   se intensifica. Radio de esquina de cada proyecto, tomado de su propio sistema de diseño. */
+.fv-pcard[class*="t-"] { border: 0; border-radius: var(--p-radius, 6px); --p-ring: 90deg; }
+.fv-pcard.is-right[class*="t-"] { --p-ring: 270deg; }
+.fv-pcard[class*="t-"]::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(var(--p-ring), color-mix(in srgb, var(--p-accent) 75%, transparent),
+    color-mix(in srgb, var(--p-accent) 30%, transparent) 45%, color-mix(in srgb, var(--p-accent) 8%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .75; transition: opacity .3s ease; }
+.fv-pcard[class*="t-"]:hover::before, .fv-pcard[class*="t-"]:focus-within::before { opacity: 1; }
+/* radios: Overlook 16 (su Radio.l), Loopstock 8 (paneles de su dashboard), FrameWave 12 (editorial), ALTERN 2 (pixel art) */
+.fv-pcard.t-framewave { --p-radius: 12px; }
+.fv-pcard.t-loopstock { --p-radius: 8px; }
+.fv-pcard.t-overlook { --p-radius: 16px; }
+.fv-pcard.t-altern { --p-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .fv-pcard[class*="t-"]::before { transition: none; } }
+@media (max-width: 760px) { .fv-pcard[class*="t-"], .fv-pcard.is-right[class*="t-"] { --p-ring: 180deg; } }   /* móvil: la captura está arriba */

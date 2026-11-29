@@ -130,14 +130,14 @@ export function useReveal<T extends HTMLElement>() {
 /* ------------------------------------------------------------------
    01 · Hola — retrato (pendiente) a la izquierda, presentación e intereses.
    ------------------------------------------------------------------ */
-export function Hello() {
+export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
   const secRef = useReveal<HTMLElement>();
   return (
     <section id="sobre-mi" ref={secRef} aria-labelledby="about-title" className="fv-about scroll-mt-16">
       <div className="fv-wrap">
         <div className="fv-idx">
           <p className="eyebrow tabular-nums">
-            {pad(1)} / {pad(TOTAL)}
+            {pad(n)} / {pad(TOTAL)}
           </p>
           <i aria-hidden="true" />
           <p className="eyebrow text-muted-foreground">Sobre mí</p>

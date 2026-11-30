@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { readPaused, subscribePaused } from "./flores/motion";
 import { ContactForm } from "./ContactForm";
 import { Cuerda } from "./Cuerda";
@@ -120,7 +121,8 @@ function ContactLinks() {
       {CONTACT_LINKS.filter((c) => c.label !== "Email" && c.href).map((c) => (
         <li key={c.label}>
           <a href={c.href} target="_blank" rel="noreferrer">
-            {c.label} <span aria-hidden="true">↗</span>
+            <span className="fv-c-label">{c.label}</span>
+            <span className="fv-c-arrow" aria-hidden="true">↗</span>
           </a>
         </li>
       ))}
@@ -356,15 +358,32 @@ export function Contact({ n = 4, mobile = false }: { n?: number; mobile?: boolea
   );
 }
 
-export function Footer() {
+/* Pie: derechos, enlaces a las páginas legales y vuelta arriba (en las páginas legales, vuelta al portfolio). */
+export function Footer({ home = true }: { home?: boolean }) {
   return (
     <footer className="border-t border-border py-8">
-      <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground`}>
-        <span>© {new Date().getFullYear()} Alicia Pérez</span>
+      <div className={`${wrap} fv-foot text-xs text-muted-foreground`}>
+        <span>© 2026 Alicia Pérez. Todos los derechos reservados.</span>
+        <nav aria-label="Información legal">
+          <ul className="fv-foot-legal">
+            <li>
+              <Link to="/aviso-legal">Aviso legal</Link>
+            </li>
+            <li>
+              <Link to="/privacidad">Política de privacidad</Link>
+            </li>
+          </ul>
+        </nav>
         <span className="eyebrow">Desarrollo web · Diseño · Creatividad digital</span>
-        <a href="#inicio" className="hover:text-foreground">
-          Volver arriba ↑
-        </a>
+        {home ? (
+          <a href="#inicio" className="hover:text-foreground">
+            Volver arriba ↑
+          </a>
+        ) : (
+          <Link to="/" className="hover:text-foreground">
+            Volver al portfolio
+          </Link>
+        )}
       </div>
     </footer>
   );

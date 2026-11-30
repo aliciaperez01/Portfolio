@@ -302,8 +302,15 @@
 .fv-email-btn:hover .fv-email-tag { color: var(--foreground); }
 .fv-email-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 6px; border-radius: 4px; }
 .fv-c-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; font-size: 0.875rem; }
-.fv-c-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
-.fv-c-links a:hover { text-decoration-color: var(--foreground); }
+/* subrayado solo bajo el nombre (no bajo la flecha). Hover sutil: el subrayado se aviva un poco y la flecha se desliza 2 px */
+.fv-c-links a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; text-decoration: none; }
+.fv-c-label { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  transition: text-decoration-color .35s ease; }
+.fv-c-arrow { display: inline-block; transition: transform .35s ease; }
+.fv-c-links a:hover .fv-c-label { text-decoration-color: color-mix(in srgb, var(--foreground) 60%, transparent); }
+.fv-c-links a:hover .fv-c-arrow { transform: translate(2px, -2px); }
+.fv-c-links a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .fv-c-label, .fv-c-arrow { transition: none; } .fv-c-links a:hover .fv-c-arrow { transform: none; } }
 /* móvil: las setas en su propia línea, posadas sobre la píldora de enviar (sus raíces se esconden tras ella) */
 /* la mitad de arriba del lienzo es aire para las esporas: se sube sobre el contador para no dejar hueco */
 .fv-setas { position: relative; order: -1; flex: 0 0 100%; max-width: 150px; aspect-ratio: 240 / 170; margin: -92px 0 -26px 22px; pointer-events: none; }
@@ -421,6 +428,34 @@
   .fv-pill-cta { background: var(--cta); }
 }
 @media (prefers-reduced-motion: reduce) { .fv-pill { transition: none; } .fv-pill:hover, .fv-pill:active { transform: none; } }
+
+/* ---------- Pie de página ---------- */
+.fv-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
+.fv-foot-legal { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+.fv-foot a { display: inline-flex; align-items: center; min-height: 32px; text-underline-offset: 3px; }
+.fv-foot-legal a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.fv-foot-legal a:hover { color: var(--foreground); text-decoration-color: currentColor; }
+.fv-foot a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 3px; }
+@media (max-width: 760px) { .fv-foot { flex-direction: column; align-items: flex-start; } }
+
+/* ---------- Páginas legales: lámina de texto sobria ---------- */
+.fv-legal-top { border-bottom: 1px solid var(--color-border); }
+.fv-legal-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; color: var(--muted-foreground); }
+.fv-legal-back:hover { color: var(--foreground); }
+.fv-legal h1 { margin: 14px 0 0; font-size: clamp(2.5rem, 6vw, 3.75rem); line-height: 1.05; }
+.fv-legal-date { margin: 14px 0 0; font-size: 0.8125rem; color: var(--muted-foreground); }
+.fv-legal-lede { margin-top: 40px; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.5; }
+.fv-legal h2 { margin: 56px 0 0; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+  font-size: 1.5rem; line-height: 1.25; }
+.fv-legal h3 { margin: 24px 0 0; font-family: var(--font-display); font-size: 1.125rem; color: var(--link); }
+.fv-legal p, .fv-legal li { font-size: 1rem; line-height: 1.75; color: color-mix(in srgb, var(--foreground) 82%, transparent); }
+.fv-legal p { margin: 14px 0 0; }
+.fv-legal ul { margin: 14px 0 0; padding-left: 1.2em; list-style: disc; }
+.fv-legal li + li { margin-top: 4px; }
+.fv-legal li::marker { color: var(--cta); }
+.fv-legal strong { font-weight: 600; color: var(--foreground); }
+.fv-legal a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .fv-legal-name { display: none; } }   /* móvil: solo la marca, para que quepa «Volver al portfolio» */
 
 /* ---------- Formación: credenciales de The Bridge (insignias oficiales, sin alterar) ---------- */
 .fv-creds { margin-top: 36px; }

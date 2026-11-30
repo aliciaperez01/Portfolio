@@ -20,8 +20,19 @@ export declare class Flower {
 }
 
 export declare class Lirio {
-  /** shape "arch": tallo que nace a la derecha y se arquea hacia la izquierda (Contacto). */
-  constructor(section: HTMLElement, canvas: HTMLCanvasElement, anchor: HTMLElement, hoverEl: HTMLElement | null, shape?: "arch");
+  /** shape "arch": tallo arqueado (Contacto en móvil); "tall": tallo largo con setas en la raíz (Contacto en escritorio);
+      "setas": solo las setas. Con progress: true empieza en brote y se abre con setProgress. */
+  constructor(
+    section: HTMLElement,
+    canvas: HTMLCanvasElement,
+    anchor: HTMLElement,
+    hoverEl: HTMLElement | null,
+    shape?: "arch" | "tall" | "setas",
+    opts?: { progress?: boolean },
+  );
+  setProgress(p: number): void;
+  nudge(): void;
+  release(kind: "puff" | "full"): void;
   setPaused(paused: boolean): void;
   setDark(dark: boolean): void;
   destroy(): void;

@@ -131,10 +131,11 @@ export class Micelio {
       if (a.root) {
         const lily = document.querySelector(".fv-lily-anchor");
         if (!lily) continue;
-        const lr = lily.getBoundingClientRect(), K = Math.min(lr.width / 520, lr.height / 660);
+        const [bw, bh] = ((lily.dataset && lily.dataset.box) || "520,660").split(",").map(Number);   // caja de diseño del lirio
+        const lr = lily.getBoundingClientRect(), K = Math.min(lr.width / bw, lr.height / bh);
         if (!K) continue;
         const b = ((lily.dataset && lily.dataset.base) || "330,610").split(",").map(Number);
-        g.at = [lr.left + (lr.width - 520 * K) / 2 + b[0] * K, lr.top + sy + (lr.height - 660 * K) + b[1] * K];
+        g.at = [lr.left + (lr.width - bw * K) / 2 + b[0] * K, lr.top + sy + (lr.height - bh * K) + b[1] * K];
         continue;
       }
       if (a.stem) {

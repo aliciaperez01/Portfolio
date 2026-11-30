@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Flower, Lirio } from "./flores/engine";
 import { Micelio } from "./flores/micelio";
 import { subscribePaused, subscribeTheme } from "./flores/motion";
+import { subscribeContact } from "./flores/contacto";
 import { INTERESTS, TOTAL } from "./content";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -143,8 +144,11 @@ export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
           <p className="eyebrow text-muted-foreground">Sobre mí</p>
         </div>
         <div className="fv-hello">
-          <figure className="fv-portrait fv-reveal fv-from-left" aria-label="Retrato pendiente">
-            <span className="eyebrow">Retrato próximamente</span>
+          {/* Retrato: una sola foto con su fondo blanco original. El fondo de la tarjeta empieza en ese mismo
+              blanco y se va tiñendo de iridiscencia hasta el tono iris, así la foto se funde sin capas extra.
+              Marco: doble filete de lámina. */}
+          <figure className="fv-portrait fv-reveal fv-from-left">
+            <img className="fv-ph" src="/retrato/alicia.jpg" alt="Retrato de Alicia Pérez" width={939} height={1214} decoding="async" />
           </figure>
           <div className="fv-reveal fv-from-right">
             <h2 id="about-title" className="fv-about-title">¡Hola!</h2>
@@ -175,10 +179,13 @@ export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
 }
 
 /* ------------------------------------------------------------------
-   Contacto — el lirio de los valles en arco junto al formulario:
-   nace a la derecha y se curva hacia el formulario, con las campanitas colgando.
+   Contacto — el lirio de los valles. Empieza en brote y se abre con el scroll:
+   - "tall" (escritorio y tablet): campanas junto al texto, raíz y setas junto al botón de enviar;
+     la apertura termina cuando el botón (endSelector) llega al 85 % de la pantalla.
+   - "arch" (móvil): junto al título; termina de abrirse mientras sigue a la vista.
+   Mientras se escribe en el formulario se mece un poco; las setas sueltan esporas al enviar.
    ------------------------------------------------------------------ */
-export function ContactLily() {
+export function ContactLily({ shape = "arch", endSelector }: { shape?: "arch" | "tall"; endSelector?: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -188,20 +195,75 @@ export function ContactLily() {
     const cv = cvRef.current;
     const anchor = anchorRef.current;
     if (!box || !cv || !anchor) return;
-    const lirio = new Lirio(box, cv, anchor, box, "arch");
+    const lirio = new Lirio(box, cv, anchor, box, shape, { progress: true });
     const offPaused = subscribePaused((p) => lirio.setPaused(p));
     const offTheme = subscribeTheme((d) => lirio.setDark(d));
+    const offContact = subscribeContact((s) => (s === "typing" ? lirio.nudge() : lirio.release(s === "sent" ? "full" : "puff")));
+
+    // progreso de la apertura: posiciones medidas al cambiar el tamaño; con el scroll solo se lee scrollY
+    let start = 0, end = 1, active = false;
+    const update = () => lirio.setProgress((scrollY - start) / (end - start));
+    const measure = () => {
+      const sy = scrollY, vh = innerHeight, r = anchor.getBoundingClientRect();
+      start = r.top + sy + r.height * (shape === "tall" ? 0.08 : 0.15) - vh * 0.85;
+      const endEl = endSelector ? document.querySelector(endSelector) : null;
+      end = endEl ? endEl.getBoundingClientRect().top + sy - vh * 0.85 : r.bottom + sy - vh * 0.45;
+      if (end < start + 80) end = start + 80;
+      update();
+    };
+    const onScroll = () => { if (active) update(); };
+    const io = new IntersectionObserver((es) => { active = es[0]!.isIntersecting; if (active) update(); });
+    io.observe(box);
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    addEventListener("scroll", onScroll, { passive: true });
+    measure();
     return () => {
       offPaused();
       offTheme();
+      offContact();
+      io.disconnect();
+      ro.disconnect();
+      removeEventListener("scroll", onScroll);
       lirio.destroy();
     };
-  }, []);
+  }, [shape, endSelector]);
 
   return (
     <div ref={boxRef} className="fv-lily" aria-hidden="true">
       <canvas ref={cvRef} className="fv-lcv" />
       <div ref={anchorRef} className="fv-lily-anchor" />
+    </div>
+  );
+}
+
+/** Móvil: las setas solas junto al botón de enviar (el lirio queda arriba, junto al título). */
+export function ContactSetas() {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const cvRef = useRef<HTMLCanvasElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const cv = cvRef.current;
+    const anchor = anchorRef.current;
+    if (!box || !cv || !anchor) return;
+    const setas = new Lirio(box, cv, anchor, null, "setas");
+    const offPaused = subscribePaused((p) => setas.setPaused(p));
+    const offTheme = subscribeTheme((d) => setas.setDark(d));
+    const offContact = subscribeContact((s) => (s === "typing" ? setas.nudge() : setas.release(s === "sent" ? "full" : "puff")));
+    return () => {
+      offPaused();
+      offTheme();
+      offContact();
+      setas.destroy();
+    };
+  }, []);
+
+  return (
+    <div ref={boxRef} className="fv-setas" aria-hidden="true">
+      <canvas ref={cvRef} className="fv-lcv" />
+      <div ref={anchorRef} className="fv-setas-anchor" />
     </div>
   );
 }

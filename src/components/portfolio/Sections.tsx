@@ -3,8 +3,8 @@ import { readPaused, subscribePaused } from "./flores/motion";
 import { ContactForm } from "./ContactForm";
 import { Cuerda } from "./Cuerda";
 import { FlechaRizo } from "./FlechaRizo";
-import { ContactLily, useReveal } from "./Flores";
-import { Pending, SectionIndex } from "./SectionHeader";
+import { ContactLily, ContactSetas, useReveal } from "./Flores";
+import { SectionIndex } from "./SectionHeader";
 import { CONTACT_LINKS, EDUCATION, EXPERIENCE, EXPERIENCE_INTRO, PROJECTS, SKILLS, type Entry } from "./content";
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-10";
@@ -78,26 +78,50 @@ function Entries({ items }: { items: Entry[] }) {
   );
 }
 
-function ContactList({ big = false }: { big?: boolean }) {
+/* Email que se copia al portapapeles: «Copiar» pasa a «Copiado ✓» solo si la copia ha ido bien.
+   Si el navegador no deja copiar, abre el correo (mailto) en vez de fingir que se ha copiado. */
+function CopyEmail() {
+  const email = CONTACT_LINKS.find((c) => c.label === "Email")?.value ?? "";
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  };
   return (
-    <ul className={big ? "border-t border-foreground/20" : "space-y-4"}>
-      {CONTACT_LINKS.map((c) => (
-        <li
-          key={c.label}
-          className={big ? "flex flex-wrap items-center justify-between gap-4 border-b border-foreground/20 py-5" : ""}
-        >
-          <span className={big ? "font-display text-2xl" : "eyebrow block text-muted-foreground"}>{c.label}</span>
-          {c.href ? (
-            <a
-              href={c.href}
-              className="text-sm underline underline-offset-4"
-              {...(c.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-            >
-              {c.value ?? c.href}
-            </a>
-          ) : (
-            <Pending>Enlace próximamente</Pending>
-          )}
+    <div className="fv-email">
+      <button type="button" className="fv-email-btn" onClick={copy} aria-label={`Copiar el email ${email}`}>
+        <span className="fv-email-addr">
+          {email}
+          <Cuerda />
+        </span>
+        <span className={`fv-email-tag${copied ? " is-ok" : ""}`} aria-hidden="true">
+          {copied ? "Copiado ✓" : "Copiar"}
+        </span>
+      </button>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? "Email copiado al portapapeles" : ""}
+      </span>
+    </div>
+  );
+}
+
+/* LinkedIn y GitHub: secundarios, en una línea bajo el email */
+function ContactLinks() {
+  return (
+    <ul className="fv-c-links">
+      {CONTACT_LINKS.filter((c) => c.label !== "Email" && c.href).map((c) => (
+        <li key={c.label}>
+          <a href={c.href} target="_blank" rel="noreferrer">
+            {c.label} <span aria-hidden="true">↗</span>
+          </a>
         </li>
       ))}
     </ul>
@@ -114,7 +138,8 @@ export function Journey({ n = 2, mobile = false }: { n?: number; mobile?: boolea
           Experiencia, formación y aptitudes
         </h2>
         <div className="fv-cols">
-          {/* en móvil, acordeones nativos (Experiencia abierta) y sin el contacto repetido: ya está al final */}
+          {/* escritorio y tablet: Experiencia y Formación arriba; Aptitudes debajo a todo el ancho, en columnas.
+              En móvil, acordeones nativos (Experiencia abierta). El contacto ya no se repite aquí: está al final. */}
           <Col title="Experiencia" fold={mobile} open>
             <p className="mb-8 font-display text-lg italic leading-snug text-muted-foreground">{EXPERIENCE_INTRO}</p>
             <Entries items={EXPERIENCE} />
@@ -122,9 +147,9 @@ export function Journey({ n = 2, mobile = false }: { n?: number; mobile?: boolea
           <Col title="Formación" fold={mobile}>
             <Entries items={EDUCATION} />
           </Col>
-          <div className="space-y-14">
+          <div className="fv-wide">
             <Col title="Aptitudes" fold={mobile}>
-              <div className="space-y-5">
+              <div className="fv-skills">
                 {SKILLS.map((g) => (
                   <div key={g.title}>
                     <p className="eyebrow text-muted-foreground">{g.title}</p>
@@ -139,11 +164,6 @@ export function Journey({ n = 2, mobile = false }: { n?: number; mobile?: boolea
                 ))}
               </div>
             </Col>
-            {!mobile && (
-              <Col title="Contacto">
-                <ContactList />
-              </Col>
-            )}
           </div>
         </div>
       </div>
@@ -275,22 +295,34 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
   );
 }
 
-/* 04 · Contacto — enlaces, formulario y el lirio en arco; el micelio llega a su raíz */
-export function Contact({ n = 4 }: { n?: number; mobile?: boolean }) {
+/* 04 · Contacto — texto, email copiable y formulario a la izquierda; a la derecha el lirio acompaña el recorrido:
+   campanas junto al título y raíz con setas junto al botón de enviar (allí termina el micelio).
+   En móvil: lirio junto al título y setas junto al botón. */
+export function Contact({ n = 4, mobile = false }: { n?: number; mobile?: boolean }) {
   return (
     <section id="contacto" aria-labelledby="contact-title" className="relative scroll-mt-16 overflow-hidden border-t border-border py-24 md:py-36">
       <div className={`${wrap} relative`}>
         <SectionIndex n={n} label="Contacto" />
-        <h2 id="contact-title" className="mt-10 max-w-4xl text-5xl leading-[1.05] md:text-7xl">
-          Hablemos.
-        </h2>
-        <p className="mt-6 max-w-lg text-lg text-muted-foreground">Abierta a nuevas oportunidades profesionales.</p>
-        <div className="mt-14 max-w-3xl">
-          <ContactList big />
-        </div>
         <div className="fv-contact">
-          <ContactForm />
-          <ContactLily />
+          <div className="fv-c-intro">
+            <div className="fv-c-head">
+              <h2 id="contact-title" className="mt-10 text-5xl leading-[1.05] md:text-7xl">
+                Hablemos.
+              </h2>
+              <p className="mt-6 max-w-lg text-lg text-muted-foreground">Abierta a nuevas oportunidades profesionales.</p>
+              {mobile && <ContactLily key="arch" shape="arch" />}
+            </div>
+            <CopyEmail />
+            <ContactLinks />
+          </div>
+          <div className="fv-c-form">
+            <ContactForm deco={mobile ? <ContactSetas /> : undefined} />
+          </div>
+          {!mobile && (
+            <div className="fv-c-plant">
+              <ContactLily key="tall" shape="tall" endSelector="#contacto .fv-send" />
+            </div>
+          )}
         </div>
       </div>
     </section>

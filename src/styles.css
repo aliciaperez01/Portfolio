@@ -286,9 +286,28 @@
 /* ---------- micelio que conecta las secciones: lienzo fijo detrás de todo el contenido ---------- */
 .myc-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
 
-/* ---------- Contacto: formulario junto al lirio ---------- */
-.fv-contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: end; margin-top: 96px; }
-.fv-contact .fv-lily { width: 100%; max-width: 520px; margin: 0 0 0 auto; }
+/* ---------- Contacto: texto y formulario a la izquierda; el lirio acompaña el recorrido a la derecha ---------- */
+.fv-contact { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 80px); }
+.fv-c-intro { grid-column: 1; grid-row: 1; position: relative; z-index: 1; }
+.fv-c-form { grid-column: 1; grid-row: 2; margin-top: 72px; }
+.fv-c-plant { grid-column: 2; grid-row: 1 / span 2; position: relative; min-height: 640px; }
+/* la base del lirio queda a la altura del botón (debajo solo está la línea de estado del formulario) */
+.fv-c-plant .fv-lily { position: absolute; inset: 0 0 40px 0; width: auto; max-width: none; aspect-ratio: auto; margin: 0; }
+.fv-c-head { position: relative; }
+.fv-email { margin-top: 44px; }
+.fv-email-btn { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; --p-accent: var(--cta); }
+.fv-email-addr { position: relative; display: inline-block; padding-bottom: 12px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.2; overflow-wrap: anywhere; }
+.fv-email-tag { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-foreground); transition: color .25s ease; }
+.fv-email-tag.is-ok { color: var(--cta); }
+.fv-email-btn:hover .fv-email-tag { color: var(--foreground); }
+.fv-email-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 6px; border-radius: 4px; }
+.fv-c-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; font-size: 0.875rem; }
+.fv-c-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
+.fv-c-links a:hover { text-decoration-color: var(--foreground); }
+/* móvil: las setas en su propia línea, posadas sobre la píldora de enviar (sus raíces se esconden tras ella) */
+.fv-setas { position: relative; order: -1; flex: 0 0 100%; max-width: 150px; aspect-ratio: 240 / 170; margin: 0 0 -26px 22px; }
+.fv-send { position: relative; z-index: 1; }
+.fv-setas-anchor { position: absolute; inset: 0; pointer-events: none; }
 .fv-form { position: relative; z-index: 1; max-width: 560px; }
 .fv-field { margin-top: 28px; }
 .fv-field label { display: block; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-foreground); }
@@ -307,23 +326,77 @@
 .fv-status { min-height: 1.5em; margin: 18px 0 0; font-size: 0.875rem; color: var(--link); }
 .fv-status.is-error { color: var(--destructive); }
 .fv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-@media (max-width: 1023px) {
-  .fv-contact { grid-template-columns: 1fr; margin-top: 72px; }
-  .fv-contact .fv-lily { max-width: 360px; }
+@media (max-width: 1023px) { .fv-contact { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+@media (max-width: 760px) {
+  .fv-contact { grid-template-columns: minmax(0, 1fr); }
+  .fv-c-form { margin-top: 56px; }
+  /* móvil: el lirio junto al título, detrás del texto */
+  .fv-c-head { min-height: min(56vw, 240px); }
+  .fv-c-head h2, .fv-c-head p { position: relative; z-index: 1; }
+  .fv-c-head p { max-width: 58%; }
+  .fv-c-head .fv-lily { position: absolute; right: -14px; top: 8px; width: 44vw; max-width: 200px; margin: 0; z-index: 0; }
 }
-@media (max-width: 760px) { .fv-contact .fv-lily { max-width: 280px; } }
+
+/* ---------- Menú móvil «Liquid Glass»: panel de cristal a la derecha con borde iridiscente ---------- */
+.fv-glass-wrap { position: fixed; inset: 0; z-index: 45; }   /* bajo la cabecera (z 50): «Cerrar» sigue a mano */
+.fv-glass-veil { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; cursor: default;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.fv-glass { position: absolute; top: 100px; right: 8px;   /* bajo la cabecera y su índice de progreso */ width: min(72vw, 288px); padding: 10px 20px; border-radius: 22px;
+  background: color-mix(in srgb, var(--background) 52%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -18px rgb(20 30 24 / 0.35);
+  animation: fv-glass-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+/* borde iridiscente: un degradado cónico recortado a 1 px (máscara en un elemento pequeño y quieto, no en un lienzo) */
+.fv-glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--iri, 200deg), #E0A64C, #A9C79A, #93C6D2, #C9B3E0, #DDA7B4, #E0A64C);
+  opacity: .55; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: fv-iri .9s ease-out both; }
+@property --iri { syntax: "<angle>"; inherits: false; initial-value: 200deg; }
+@keyframes fv-iri { from { --iri: 80deg; } to { --iri: 200deg; } }
+@keyframes fv-glass-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.dark .fv-glass { background: color-mix(in srgb, var(--background) 48%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 18px 40px -18px rgb(0 0 0 / 0.6); }
+.dark .fv-glass::before { opacity: .4; }
+.fv-glass ul { margin: 0; padding: 0; list-style: none; }
+.fv-glass li + li { border-top: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); }
+.fv-glass a { display: flex; align-items: center; gap: 12px; min-height: 48px; font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.2; color: var(--foreground); }
+.fv-glass a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 8px; }
+.fv-glass-n { width: 18px; font-family: var(--font-sans, inherit); font-size: 0.6875rem; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.fv-glass-dot { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--cta); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fv-glass { background: color-mix(in srgb, var(--background) 94%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .fv-glass, .fv-glass::before { animation: none; } }
 
 /* ---------- 01 · Hola: retrato pendiente + presentación ---------- */
 .fv-hello { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 110px); align-items: center; margin-top: 56px; }
 .fv-hello .fv-about-title { margin: 0; }
 .fv-hello .fv-lede { margin-top: 24px; }
 .fv-hello .fv-par { margin: 28px 0 0; max-width: 620px; }
-.fv-portrait { position: relative; z-index: 1; margin: 0; aspect-ratio: 4 / 5; border-radius: 28px; display: grid; place-items: center;
-  border: 1px dashed color-mix(in srgb, var(--foreground) 35%, transparent);
-  background: color-mix(in srgb, var(--surface, var(--background)) 70%, transparent); backdrop-filter: blur(2px); color: var(--muted-foreground); }
+/* Retrato «iris»: una sola foto sobre una textura holográfica (película iridiscente: arco de arcoíris, vetas
+   verticales, grano). La textura se generó a partir de la silueta: junto al contorno es casi el blanco del fondo
+   de la foto, así que la foto se funde sin costura; hacia fuera se vuelve iridiscente y, en oscuro, tono iris.
+   Una textura por tema (public/retrato/holo-*.jpg, ~55 KB cada una). */
+.fv-portrait { position: relative; z-index: 1; margin: 0; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; color: var(--foreground);
+  background: #F4F3F8 url(/retrato/holo-claro.jpg) 50% 100% / cover no-repeat; }
+.dark .fv-portrait { background: #252D33 url(/retrato/holo-oscuro.jpg) 50% 100% / cover no-repeat; }
+.fv-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; pointer-events: none;
+  filter: saturate(.92) sepia(.05) contrast(1.02);
+  -webkit-mask: url(/retrato/halo-ancho.png) 50% 100% / cover no-repeat; mask: url(/retrato/halo-ancho.png) 50% 100% / cover no-repeat; }
+/* doble filete de lámina: el exterior iridiscente (como el menú móvil), el interior finísimo */
+.fv-portrait::before, .fv-portrait::after { content: ""; position: absolute; pointer-events: none; z-index: 1; }
+.fv-portrait::before { inset: 0; border-radius: inherit; padding: 1px; opacity: .7;
+  background: conic-gradient(from 200deg, #E0A64C, #A9C79A, #93C6D2, #C9B3E0, #DDA7B4, #E0A64C);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.fv-portrait::after { inset: 4px; border: .5px solid currentColor; opacity: .45; border-radius: 3px; }
 
 /* ---------- 02 · Trayectoria: tres columnas ---------- */
-.fv-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 80px); margin-top: 56px; }
+.fv-cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); margin-top: 56px; }
+/* Aptitudes a todo el ancho, con sus grupos en columnas (horizontal), separadas de lo de arriba por un filete */
+.fv-wide { grid-column: 1 / -1; padding-top: clamp(32px, 4vw, 56px); border-top: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); }
+.fv-skills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 40px); }
 .fv-col { position: relative; z-index: 1; }
 .fv-col-title { display: flex; gap: 10px; align-items: baseline; margin: 0 0 28px; font-family: var(--font-display); font-size: clamp(26px, 2.4vw, 34px); letter-spacing: 0.02em; text-transform: uppercase; }
 .fv-col-title span { font-size: 0.7em; color: var(--cta); }
@@ -351,9 +424,12 @@
   .fv-hello .fv-par { font-size: 16px; line-height: 1.7; }
 
   .fv-cols { grid-template-columns: 1fr 1fr; }
+  .fv-skills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .fv-cols { grid-template-columns: 1fr; }
+  .fv-skills { grid-template-columns: 1fr; gap: 20px; }
+  .fv-wide { padding-top: 0; border-top: 0; }
 
   .fv-pcard, .fv-pcard.is-right { grid-template-columns: 1fr; }
   .fv-pcard.is-right .fv-pshot { order: 0; }
@@ -406,8 +482,6 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
 
   /* Trayectoria: acordeones apilados con poco espacio entre ellos */
   .fv-cols { gap: 8px; margin-top: 32px; }
-  .fv-cols > .space-y-14 { margin-top: 0; }
-  .fv-cols > .space-y-14 > * + * { margin-top: 8px; }
 
   /* Proyectos: carrusel con ajuste, la siguiente tarjeta asoma */
   .fv-car { flex-direction: row; gap: 16px; margin-top: 32px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 0;

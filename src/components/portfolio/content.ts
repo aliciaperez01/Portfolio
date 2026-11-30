@@ -84,7 +84,7 @@ export const PROJECTS: Project[] = [
       "Explorador cinematográfico sobre la API de TMDB, con mapas, gráficas e identidad visual editorial.",
     tags: ["JavaScript", "API TMDB", "Leaflet", "Chart.js"],
     href: "https://aliciaperez01.github.io/FRAMEWAVE",
-    shot: { src: "/proyectos/framewave-portada-v2.jpg", alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
+    shot: { src: "/proyectos/framewave-portada-v3.jpg", alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
   },
   {
     name: "Loopstock",
@@ -97,7 +97,7 @@ export const PROJECTS: Project[] = [
     role: "Módulo de productos: modelo y CRUD en la API, control y movimientos de stock, paginación del catálogo, dashboard y su documentación en Swagger.",
     tags: ["Node.js", "Express", "MongoDB", "JavaScript", "Swagger"],
     href: "https://loopstock-school.onrender.com/pages/login.html",
-    shot: { src: "/proyectos/loopstock-panel-v2.jpg", alt: "Loopstock en modo oscuro: centro de control con productos, unidades en stock, stock bajo, valor del inventario y alertas" },
+    shot: { src: "/proyectos/loopstock-panel-v3.jpg", alt: "Loopstock en modo oscuro: centro de control con productos, unidades en stock, stock bajo, valor del inventario y alertas" },
   },
   {
     name: "Overlook",
@@ -110,7 +110,7 @@ export const PROJECTS: Project[] = [
     role: "Dirección de diseño: identidad visual y sistema de diseño compartido por las dos caras (tokens y Figma).",
     tags: ["Figma", "Sistema de diseño", "Diseño UI"],
     href: "https://thebridgehotelnetwork.netlify.app/",
-    shot: { src: "/proyectos/overlook-portada-v2.jpg", alt: "Overlook en modo oscuro: portada «Un mirador sobre la ciudad» con la fachada del hotel y sus ventanas encendidas" },
+    shot: { src: "/proyectos/overlook-portada-v3.jpg", alt: "Overlook en modo oscuro: portada «Un mirador sobre la ciudad» con la fachada del hotel y sus ventanas encendidas" },
   },
   {
     name: "ALTERN//LIFE",
@@ -124,6 +124,6 @@ export const PROJECTS: Project[] = [
 
 export const CONTACT_LINKS: { label: string; href?: string; value?: string }[] = [
   { label: "Email", href: "mailto:perezpecialicia@gmail.com", value: "perezpecialicia@gmail.com" },
-  { label: "LinkedIn" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/alicia-p%C3%A9rez-peci-49675a452/", value: "linkedin.com/in/alicia-pérez-peci" },
   { label: "GitHub", href: "https://github.com/aliciaperez01", value: "github.com/aliciaperez01" },
 ];

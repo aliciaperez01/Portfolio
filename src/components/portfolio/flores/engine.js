@@ -744,18 +744,24 @@ const LTH = {
            leafLit: [200, 204, 160], leafDark: [110, 118, 84], leafGlow: [214, 219, 140], stem: [184, 188, 160], spark: [214, 219, 140], myc: [184, 188, 160] },
 };
 export class Lirio {
-  constructor(sec, cv, anchor, hoverEl, shape) {
-    // forma «arch»: base a la derecha y tallo que se arquea hacia la izquierda, ancho y bajo (Contacto, sobre la firma)
-    this.arch = shape === 'arch';
-    this.base = this.arch ? [440, 600] : BASE;
-    if (anchor && anchor.dataset) anchor.dataset.base = this.base.join(',');
+  constructor(sec, cv, anchor, hoverEl, shape, opts) {
+    // forma «arch»: base a la derecha y tallo que se arquea hacia la izquierda, ancho y bajo (Contacto en móvil)
+    // forma «tall»: el mismo lirio con el tallo largo: campanas arriba (junto al texto), raíz y setas abajo (junto a Enviar)
+    // forma «setas»: solo las setas con su raíz (móvil, junto al botón de enviar)
+    this.arch = shape === 'arch'; this.tall = shape === 'tall'; this.onlySetas = shape === 'setas';
+    this.BW = this.tall ? 520 : this.onlySetas ? 240 : BW; this.BH = this.tall ? 1100 : this.onlySetas ? 170 : BH;
+    this.base = this.arch ? [440, 600] : this.tall ? [400, 1080] : this.onlySetas ? [112, 150] : BASE;
+    this.swayL = this.tall ? 900 : 520; this.pad = this.onlySetas ? 110 : (this.arch || this.tall) ? 36 : 70;
+    if (anchor && anchor.dataset) { anchor.dataset.base = this.base.join(','); anchor.dataset.box = this.BW + ',' + this.BH; }
+    // apertura (0 = brote cerrado, 1 = abierto): con «progress» la marca el scroll; si no, abierto
+    this.open = this.target = opts && opts.progress ? 0 : 1; this.en = 0; this.spores = []; this.fr = 0;
     this.sec = sec; this.cv = cv; this.ctx = cv.getContext('2d'); this.anchor = anchor;
     this.textEls = Array.from(sec.querySelectorAll('[data-veil]'));
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.paused = readPaused();
     this.dark = document.documentElement.classList.contains('dark'); this.ts = 0; this.tp = 0; this.tr = 0; this.spd = 0; this.hover = false;
-    this.breezeT0 = this.paused ? -99 : null; this.dprCap = this.arch ? 1.5 : 2; this.ema = 6; this.slow = 0;
-    const dens = this.arch ? 0.6 : 1;   // en el arco la planta es pequeña: menos marcas, el mismo aspecto
+    this.breezeT0 = this.paused ? -99 : null; this.dprCap = (this.arch || this.tall || this.onlySetas) ? 1.5 : 2; this.ema = 6; this.slow = 0;
+    const dens = (this.arch || this.tall || this.onlySetas) ? 0.6 : 1;   // en el arco la planta es pequeña: menos marcas, el mismo aspecto
     const R = rng(41);
     // tallo principal (dos tramos) y segundo racimo
     this.stem = [[this.base, [348, 440], [340, 220], [270, 120]], [[270, 120], [205, 28], [80, 36], [18, 178]]];
@@ -774,6 +780,24 @@ export class Lirio {
         { C: [[442, 604], [470, 614], [496, 604], [512, 574]], W: 13, back: false, ph: 4.0, fold: 0.6 },
       ];
     }
+    if (this.tall) {
+      this.stem = [[this.base, [430, 820], [440, 420], [380, 260]], [[380, 260], [320, 150], [180, 140], [90, 250]]];
+      this.rac2 = [null, [372, 350], [290, 330], [226, 400]]; this.branchT = 0.78;
+      this.leaves = [
+        { C: [[398, 1076], [440, 960], [470, 820], [462, 640]], W: 34, back: true, ph: 2.1, fold: -0.9 },
+        { C: [[396, 1078], [366, 1010], [356, 930], [374, 820]], W: 20, back: false, ph: 0.3, fold: 1.1 },
+        { C: [[402, 1078], [440, 1074], [470, 1058], [490, 1022]], W: 12, back: false, ph: 4.0, fold: 0.6 },
+      ];
+    }
+    if (this.onlySetas) { this.stem = null; this.leaves = []; }
+    // setas (Amanita muscaria): pie con anillo, sombrero con verrugas; sueltan esporas al enviar
+    this.setas = this.tall ? [{ x: 300, y: 1082, R: 46, ph: 0.4 }, { x: 352, y: 1086, R: 26, ph: 1.7 }, { x: 256, y: 1088, R: 15, bud: true, ph: 2.9 }]
+      : this.onlySetas ? [{ x: 92, y: 152, R: 40, ph: 0.4 }, { x: 142, y: 156, R: 24, ph: 1.7 }, { x: 52, y: 158, R: 13, bud: true, ph: 2.9 }] : [];
+    for (const st of this.setas) {
+      st.w = []; st.m = [];
+      for (let i = 0, n = st.bud ? 4 : Math.round(st.R * 0.32); i < n; i++) st.w.push({ u: (R() * 2 - 1) * 0.78, v: 0.3 + R() * 0.62, r: 0.6 + R() * 0.8 });
+      for (let i = 0, n = Math.round(st.R * 2.4); i < n; i++) st.m.push({ u: R() * 2 - 1, v: R(), j: R(), glyph: Math.floor(R() * 3) });
+    }
     // marcas de las hojas: guiones a lo largo de nervios paralelos, puntos y cruces
     for (const L of this.leaves) {
       L.s = [];
@@ -789,9 +813,9 @@ export class Lirio {
     this.bells = [];
     const addRac = (rac, n, size0, size1) => { for (let i = 0; i < n; i++) {
       const t = 0.1 + 0.88 * Math.pow(i / (n - 1), 0.92), sz = lerp(size0, size1, i / (n - 1));
-      this.bells.push({ rac, t, sz, bud: i >= n - 2, pl: lerp(46, 26, i / (n - 1)) * (0.9 + R() * 0.2), side: i % 2 ? 1 : -1,
+      this.bells.push({ rac, t, sz, bud: i >= n - 2, ord: i / (n - 1), pl: lerp(46, 26, i / (n - 1)) * (0.9 + R() * 0.2), side: i % 2 ? 1 : -1,
         w: 0.9 + R() * 0.5, ph: R() * TAU, s: [] }); } };
-    addRac(1, 8, 44, 20); addRac(2, 6, 38, 18);
+    if (this.stem) { addRac(1, 8, 44, 20); addRac(2, 6, 38, 18); }
     for (const b of this.bells) for (let i = 0; i < Math.round((b.bud ? 45 : 120) * dens); i++) {
       const r = R(), sgn = R() < 0.5 ? -1 : 1;
       const rim = !b.bud && r < 0.2, edge = r >= 0.2 && r < 0.62;
@@ -805,7 +829,7 @@ export class Lirio {
         p = [p[0] + d[0] * 9, p[1] + d[1] * 9]; pts.push(p);
         if (gen < 2 && i > 2 && R() < 0.12) grow(p, [d[0] + (R() - 0.5) * 1.6, d[1]], len * 0.45, gen + 1); }
       this.myc.push({ pts, gen, polen: gen === 1 && R() < 0.4 }); };
-    [[-0.9, 0.45, 95], [0.9, 0.5, 85], [-0.25, 1, 55], [0.4, 0.95, 50]].forEach(([x, y, l]) => grow(this.base, [x, y], l, 0));
+    [[-0.9, 0.45, 95], [0.9, 0.5, 85], [-0.25, 1, 55], [0.4, 0.95, 50]].forEach(([x, y, l]) => grow(this.base, [x, y * (this.onlySetas ? 0.4 : 1)], l * (this.onlySetas ? 0.6 : 1), 0));
     this.visible = false; this.raf = 0; this.last = performance.now(); this.loop = this.loop.bind(this);
     this.hoverEl = hoverEl;
     this.onEnter = () => { this.hover = true; }; this.onLeave = () => { this.hover = false; };
@@ -830,14 +854,40 @@ export class Lirio {
   sync() { if (this.running() && !this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   setPaused(p) { this.paused = p; if (p && this.breezeT0 === null) this.breezeT0 = -99; this.sync(); this.redraw(); }
   setDark(d) { this.dark = d; this.redraw(); }
+  /** Apertura según el scroll (0–1). En marcha se suaviza en el bucle; parada, se aplica al momento. */
+  setProgress(p) { this.target = clamp(p, 0, 1); if (!this.running()) { this.open = this.target; this.redraw(); } }
+  /** Escritura en el formulario: un poco de energía que mece el lirio y se disipa sola. */
+  nudge() { if (this.paused) return; this.en = Math.min(1, this.en + 0.12); this.sync(); }
+  /** Esporas: «puff» (al intentar enviar, pocas y cayendo) o «full» (envío correcto, suben con la brisa). */
+  release(kind) {
+    if (this.paused || !this.visible || !this.setas.length) return;
+    const full = kind === 'full', rnd = Math.random;
+    for (const st of this.setas) {
+      if (st.bud) continue;
+      const Hs = st.R * 1.15, n = Math.round((full ? 32 : 11) * st.R / 46) + 3;
+      for (let i = 0; i < n && this.spores.length < 72; i++) this.spores.push({
+        x: st.x + (rnd() * 2 - 1) * st.R * 1.1, y: st.y - Hs + st.R * 0.1, vx: (rnd() - 0.5) * (full ? 46 : 32),
+        vy: full ? -(30 + rnd() * 58) : -(12 + rnd() * 20), life: full ? 2.4 + rnd() * 1.4 : 1.4 + rnd() * 0.8, t: -rnd() * (full ? 0.6 : 0.2),
+        ph: rnd() * TAU, glyph: rnd() < 0.55 ? 1 : 0, warm: rnd() < 0.6, s: 0.9 + rnd() * 0.8, full });
+    }
+    this.sync();
+  }
   redraw() { if (this.visible) try { this.draw(); } catch (e) {} }
   loop(now) {
     this.raf = 0; if (!this.running()) return;
+    // en reposo (sin hover, sin escritura, sin esporas y ya abierto) basta con la mitad de fotogramas
+    const calm = this.spd < 0.02 && this.en < 0.02 && !this.spores.length && Math.abs(this.target - this.open) < 0.003;
+    if (calm && (++this.fr & 1)) { this.raf = requestAnimationFrame(this.loop); return; }
     const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     this.tr += dt;
     this.spd += ((this.hover ? 1 : 0) - this.spd) * Math.min(1, dt * 1.4);
+    this.en *= Math.exp(-dt / 1.4);
+    this.open += (this.target - this.open) * Math.min(1, dt * 3.2);
+    for (const p of this.spores) { p.t += dt; if (p.t < 0) continue;
+      p.x += (p.vx + 14 * Math.sin(p.t * 2.2 + p.ph)) * dt; p.y += p.vy * dt; if (p.full) p.vy *= 1 - dt * 0.35; else p.vy += 16 * dt; }
+    if (this.spores.length) this.spores = this.spores.filter((p) => p.t < p.life);
     // «Sobre mí» es la sección en pausa: más lenta aún que la flor del Hero
-    this.ts += dt * lerp(0.32, 0.8, this.spd); this.tp += dt * lerp(0.5, 0.9, this.spd);
+    this.ts += dt * lerp(0.32, 0.8, Math.max(this.spd, this.en * 0.5)); this.tp += dt * lerp(0.5, 0.9, this.spd);
     const f0 = performance.now();
     try { this.draw(); } catch (e) {}
     this.ema += (performance.now() - f0 - this.ema) * 0.05;
@@ -847,7 +897,7 @@ export class Lirio {
   }
   draw() {
     const sr = this.sec.getBoundingClientRect(), ar = this.anchor.getBoundingClientRect();
-    const pad = this.arch ? 36 : 70, cw = ar.width + pad * 2, ch = ar.height + pad * 2;
+    const pad = this.pad, cw = ar.width + pad * 2, ch = ar.height + pad * 2;
     const left = ar.left - sr.left - pad, top = ar.top - sr.top - pad;
     const cv = this.cv, ctx = this.ctx, dpr = Math.min(this.dprCap, devicePixelRatio || 1);
     if (cv.style.left !== left + 'px') { cv.style.left = left + 'px'; cv.style.top = top + 'px'; }
@@ -856,13 +906,14 @@ export class Lirio {
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const K = Math.min(ar.width / BW, ar.height / BH), ox = pad + (ar.width - BW * K) / 2, oy = pad + (ar.height - BH * K);
+    const BW = this.BW, BH = this.BH, K = Math.min(ar.width / BW, ar.height / BH), ox = pad + (ar.width - BW * K) / 2, oy = pad + (ar.height - BH * K);
+    const O = this.paused ? 1 : this.open, en = this.en;   // en pausa o con movimiento reducido: abierto y quieto
     const T = this.dark ? LTH.dark : LTH.light, ts = this.ts, tp = this.tp, tr = this.tr;
     // brisa: un empujón suave que viaja de izquierda a derecha y se apaga
     const bz = (delay) => { if (this.breezeT0 === null) return 0; const t = tr - this.breezeT0 - delay; return t <= 0 ? 0 : Math.exp(-t / 1.9) * Math.sin(t * 2.4) * smooth(0, 0.4, t); };
     const sway = 0.035 * Math.sin(ts * TAU / 7.5) + 0.012 * Math.sin(ts * TAU / 3.1 + 1) + 0.06 * bz(0.25);
     const cS = (x, y, extra) => {   // balanceo sobre la base: lo alto se mueve más
-      const f = Math.pow(clamp((this.base[1] - y) / 520, 0, 1.2), 1.3), a = sway * f + (extra || 0) * f;
+      const f = Math.pow(clamp((this.base[1] - y) / this.swayL, 0, 1.2), 1.3), a = sway * f + (extra || 0) * f;
       const c = Math.cos(a), s = Math.sin(a), dx = x - this.base[0], dy = y - this.base[1];
       return [ox + (this.base[0] + dx * c - dy * s) * K, oy + (this.base[1] + dx * s + dy * c) * K];
     };
@@ -891,8 +942,8 @@ export class Lirio {
     // hojas: cuerpo translúcido + nervios paralelos; una mitad más iluminada (pliegue), como en la referencia
     const drawLeaf = (L) => {
       const flut = 0.025 * Math.sin(tp * 0.9 + L.ph) + 0.05 * bz(0.1 + L.ph * 0.05);
-      const C = L.C, pts = [];
-      for (let i = 0; i <= 24; i++) { const u = i / 24, c = bez(C, u), tg = bezT(C, u), w = L.W * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 0.8) * (1 - 0.2 * u);
+      const C = L.C, pts = [], lw = lerp(0.55, 1, smooth(0, 0.6, O));
+      for (let i = 0; i <= 24; i++) { const u = i / 24, c = bez(C, u), tg = bezT(C, u), w = L.W * lw * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.8)), 0.8) * (1 - 0.2 * u);
         pts.push([c, tg, w]); }
       const edge = (side) => pts.map(([c, tg, w], i) => cS(c[0] - tg[1] * w * side, c[1] + tg[0] * w * side, flut * (i / 24)));
       const e1 = edge(1), e2 = edge(-1).reverse();
@@ -919,32 +970,40 @@ export class Lirio {
     for (const L of this.leaves) if (L.back) drawLeaf(L);
     // tallos: hilo continuo + marcas
     const stemPath = (P, n) => { const out = []; for (let i = 0; i <= n; i++) { const p = bez(P, i / n); out.push(cS(p[0], p[1])); } return out; };
-    const s1 = stemPath(this.stem[0], 30), s2 = stemPath(this.stem[1], 30);
-    const branch = bez(this.stem[0], 0.52); this.rac2[0] = branch;
-    const s3 = stemPath(this.rac2, 24);
+    if (!this.stem) { this.drawSetas(ctx, K, ox, oy, T, mS, glyph0, sh); return; }
+    // al principio los racimos están recogidos y caídos (brote); se estiran con la apertura
+    const ue = smooth(0, 0.75, O), curl = (P) => P.map((p, k) => k ? [P[0][0] + (p[0] - P[0][0]) * lerp(0.45, 1, ue), P[0][1] + (p[1] - P[0][1]) * lerp(0.45, 1, ue) + (1 - ue) * k * 12] : p);
+    const branch = bez(this.stem[0], this.branchT || 0.52); this.rac2[0] = branch;
+    const ST1 = curl(this.stem[1]), RC2 = curl(this.rac2);
+    const s1 = stemPath(this.stem[0], 30), s2 = stemPath(ST1, 30);
+    const s3 = stemPath(RC2, 24);
     ctx.strokeStyle = sh(T.stem[0], T.stem[1], T.stem[2], 0.85);
     [[s1, 2.2], [s2, 1.6], [s3, 1.4]].forEach(([pp, w]) => { ctx.lineWidth = w * K; ctx.beginPath(); pp.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); });
     for (const L of this.leaves) if (!L.back) drawLeaf(L);
+    this.drawSetas(ctx, K, ox, oy, T, mS, glyph0, sh);
     // campanitas: pedúnculo arqueado + campana que cuelga y se mece como un péndulo
     for (const b of this.bells) {
-      const P = b.rac === 1 ? this.stem[1] : this.rac2, a0 = bez(P, b.t), tg = bezT(P, b.t);
+      const P = b.rac === 1 ? ST1 : RC2, a0 = bez(P, b.t), tg = bezT(P, b.t);
       const A = cS(a0[0], a0[1]);
       // el pedúnculo sale hacia el lado de abajo del racimo, se arquea y deja la campana colgando
       let out = [-tg[1], tg[0]]; if (out[1] < 0) out = [-out[0], -out[1]];
       const delay = 0.3 + (a0[0] / BW) * 1.1;
-      const swing = 0.07 * Math.sin(ts * b.w * 1.3 + b.ph) + 0.035 * Math.sin(tp * b.w * 2.1 + b.ph * 2) + 0.42 * bz(delay) + sway * 1.6;
-      const pl = b.pl * K;
+      const ob = b.bud ? 0 : smooth(b.ord * 0.5, b.ord * 0.5 + 0.5, O);
+      const swing = 0.07 * Math.sin(ts * b.w * 1.3 + b.ph) + 0.035 * Math.sin(tp * b.w * 2.1 + b.ph * 2) + 0.42 * bz(delay) + sway * 1.6
+        + 0.05 * en * Math.sin(tr * 2.6 + b.ph);
+      const pl = b.pl * K * (b.bud ? 1 : lerp(0.55, 1, ob));
       const Cp = [A[0] + (out[0] * 0.8 + tg[0] * 0.25 * b.side) * pl, A[1] + out[1] * 0.5 * pl - 0.2 * pl];
       const E = [Cp[0] + Math.sin(swing) * 0.45 * pl, Cp[1] + 0.62 * pl];
       ctx.strokeStyle = sh(T.stem[0], T.stem[1], T.stem[2], 0.8); ctx.lineWidth = 0.9 * K;
       ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.quadraticCurveTo(Cp[0], Cp[1], E[0], E[1]); ctx.stroke();
-      const sz = b.sz * K, ca = Math.cos(swing), sa = Math.sin(swing);
+      const sz = b.sz * K * (b.bud ? 1 : lerp(0.5, 1, ob)), ca = Math.cos(swing), sa = Math.sin(swing);
       const loc = (lx, ly) => [E[0] + lx * ca - ly * sa, E[1] + lx * sa + ly * ca];
       // perfil de campana: cúpula redonda, cuerpo lleno y boca que se abre en 5 lóbulos
-      const hb = sz * (b.bud ? 0.78 : 0.92);
-      const rAt = b.bud ? (h) => sz * 0.4 * Math.pow(Math.sin(Math.PI * clamp(h, 0, 1)), 0.7) + 0.5
-        : (h) => sz * (0.12 + 0.4 * Math.pow(Math.sin(Math.min(h, 0.72) / 0.72 * Math.PI / 2), 0.55) + 0.16 * Math.pow(Math.max(0, h - 0.72) / 0.28, 2));
-      const lobe = (xr) => b.bud ? 0 : Math.pow(Math.abs(Math.sin((xr + 1) * Math.PI * 2.5)), 0.6) * sz * 0.12;
+      const hb = sz * lerp(0.78, 0.92, ob);
+      const rBud = (h) => sz * 0.4 * Math.pow(Math.sin(Math.PI * clamp(h, 0, 1)), 0.7) + 0.5;
+      const rBell = (h) => sz * (0.12 + 0.4 * Math.pow(Math.sin(Math.min(h, 0.72) / 0.72 * Math.PI / 2), 0.55) + 0.16 * Math.pow(Math.max(0, h - 0.72) / 0.28, 2));
+      const rAt = ob <= 0 ? rBud : ob >= 1 ? rBell : (h) => lerp(rBud(h), rBell(h), ob);
+      const lobe = (xr) => ob <= 0 ? 0 : Math.pow(Math.abs(Math.sin((xr + 1) * Math.PI * 2.5)), 0.6) * sz * 0.12 * ob;
       ctx.save();
       if (this.arch) {   // halo con degradado radial: el shadowBlur por campana era lo que hacía ir a saltos
         const gx = E[0], gy = E[1] + hb * 0.5, gr = sz * 0.95, gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
@@ -961,12 +1020,12 @@ export class Lirio {
       ctx.strokeStyle = sh(T.ink[0], T.ink[1], T.ink[2], this.dark ? 0.35 : 0.28); ctx.lineWidth = 0.6; ctx.stroke();
       // marcas: sombreado de grabado hacia los bordes, borde festoneado en rubor
       for (const m of b.s) {
-        if (b.bud && m.rim) continue;
+        if (m.rim && ob < 0.5) continue;
         const r = rAt(m.h), lx = m.xr * r * (m.rim ? 1 : 0.96), ly = m.h * hb + (m.rim ? lobe(m.xr) * 0.9 : 0);
         const [x, y] = loc(lx, ly);
         const lit = (1 - Math.pow(Math.abs(m.xr), 2)) * (0.75 + 0.25 * (1 - m.h)) + 0.15 * (-m.xr);
         let col, a;
-        if (m.rim) { col = T.rim; a = 0.75 * (0.6 + 0.4 * m.j); }
+        if (m.rim) { col = T.rim; a = 0.75 * (0.6 + 0.4 * m.j) * ob; }
         else if (this.dark) { const k = clamp(lit, 0, 1); col = [lerp(T.ink2[0], T.ink[0], k), lerp(T.ink2[1], T.ink[1], k), lerp(T.ink2[2], T.ink[2], k)]; a = (0.35 + 0.6 * k) * (0.55 + 0.45 * m.j); }
         else { const k = clamp(1 - lit, 0, 1); col = [lerp(T.ink[0], T.ink2[0], m.h * 0.6), lerp(T.ink[1], T.ink2[1], m.h * 0.6), lerp(T.ink[2], T.ink2[2], m.h * 0.6)]; a = (0.12 + 0.75 * Math.pow(k, 1.2)) * (0.55 + 0.45 * m.j); }
         a *= 0.82 + 0.18 * Math.sin(tp * 2.2 + m.j * 47);
@@ -975,6 +1034,78 @@ export class Lirio {
         const slope = (rAt(Math.min(1, m.h + 0.03)) - rAt(Math.max(0, m.h - 0.03))) / (0.06 * hb) * m.xr;
         glyph(x, y, swing + Math.PI / 2 - Math.atan(slope), mS * (0.55 + 0.4 * m.j), gl, col[0], col[1], col[2], Math.min(1, a));
       }
+    }
+  }
+  /* Setas Amanita muscaria con la misma materia que el lirio: cuerpo translúcido, contorno fino
+     y marcas de grabado; verrugas como puntos crema. Las esporas son marcas que flotan y se apagan. */
+  drawSetas(ctx, K, ox, oy, T, mS, glyph0, sh) {
+    if (!this.setas.length) return;
+    const dk = this.dark, CAP = dk ? [224, 122, 92] : [181, 70, 42], CAPD = dk ? [255, 206, 180] : [110, 36, 20];
+    const CREAM = dk ? [236, 228, 206] : [244, 236, 220], WART = [251, 243, 228];
+    const B = this.base, M = T.myc;
+    ctx.lineCap = 'round';
+    for (const st of this.setas) {
+      // hilo principal hasta la raíz: baja un poco bajo tierra y ondula; dos raicillas bajo el pie
+      const x0 = st.x, y0g = st.y + 2, dx = B[0] - x0, sag = 10 + Math.abs(dx) * 0.08;
+      ctx.strokeStyle = sh(M[0], M[1], M[2], 0.55); ctx.lineWidth = st.bud ? 0.6 : 0.85; ctx.beginPath();
+      for (let i = 0; i <= 16; i++) { const t = i / 16, x = x0 + dx * t, y = lerp(y0g, B[1] + 2, t) + Math.sin(Math.PI * t) * sag + Math.sin(t * 9 + st.ph) * 1.6;
+        i ? ctx.lineTo(ox + x * K, oy + y * K) : ctx.moveTo(ox + x * K, oy + y * K); }
+      ctx.stroke();
+      ctx.strokeStyle = sh(M[0], M[1], M[2], 0.38); ctx.lineWidth = 0.5; ctx.beginPath();
+      for (const sd of [-1, 1]) { const L = st.R * 0.55; ctx.moveTo(ox + x0 * K, oy + y0g * K);
+        ctx.quadraticCurveTo(ox + (x0 + sd * L * 0.4) * K, oy + (y0g + L * 0.25) * K, ox + (x0 + sd * L) * K, oy + (y0g + L * 0.45 + Math.sin(st.ph) * 3) * K); }
+      ctx.stroke();
+      ctx.fillStyle = sh(M[0], M[1], M[2], 0.7); ctx.beginPath(); ctx.arc(ox + x0 * K, oy + y0g * K, 1.4, 0, TAU); ctx.fill();
+    }
+    for (const st of this.setas) {
+      const R = st.R, Hs = R * (st.bud ? 0.62 : 1.15), capH = R * (st.bud ? 0.95 : 0.6), RW = st.bud ? R * 0.7 : R;
+      const a = 0.025 * Math.sin(this.ts * TAU / 6 + st.ph) + 0.03 * this.en * Math.sin(this.tr * 2.4 + st.ph);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const P = (lx, ly) => [ox + (st.x + lx * ca - ly * sa) * K, oy + (st.y + lx * sa + ly * ca) * K];
+      const path = (pts) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); };
+      // pie con volva (bulbo) en la base
+      const sw = R * 0.13, foot = [];
+      for (let i = 0; i <= 10; i++) { const t = i / 10, w = sw * (1 + 0.55 * Math.pow(1 - t, 3)); foot.push(P(-w, -t * Hs)); }
+      for (let i = 10; i >= 0; i--) { const t = i / 10, w = sw * (1 + 0.55 * Math.pow(1 - t, 3)); foot.push(P(w, -t * Hs)); }
+      path(foot); ctx.closePath(); ctx.fillStyle = sh(CREAM[0], CREAM[1], CREAM[2], dk ? 0.42 : 0.92); ctx.fill();
+      ctx.strokeStyle = sh(T.ink[0], T.ink[1], T.ink[2], dk ? 0.35 : 0.3); ctx.lineWidth = 0.6; ctx.stroke();
+      // anillo: falda festoneada bajo el sombrero
+      if (!st.bud) {
+        const ry = -Hs * 0.74, ring = [];
+        for (let i = 0; i <= 16; i++) { const u = -1 + 2 * i / 16; ring.push(P(u * sw * 1.9, ry + Math.abs(Math.sin((u + 1) * Math.PI * 2)) * R * 0.05 + R * 0.06)); }
+        ring.push(P(sw, ry - R * 0.02)); ring.push(P(-sw, ry - R * 0.02));
+        path(ring); ctx.closePath(); ctx.fillStyle = sh(CREAM[0], CREAM[1], CREAM[2], dk ? 0.5 : 0.95); ctx.fill(); ctx.stroke();
+      }
+      // láminas bajo el sombrero
+      const y0 = -Hs;
+      if (!st.bud) {
+        ctx.strokeStyle = sh(T.ink[0], T.ink[1], T.ink[2], dk ? 0.3 : 0.22); ctx.lineWidth = 0.5; ctx.beginPath();
+        for (let i = 0; i <= 12; i++) { const u = -0.95 + 1.9 * i / 12, A = P(u * sw * 1.2, y0 + R * 0.02), B = P(u * RW * 0.96, y0 + capH * 0.12); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); }
+        ctx.stroke();
+      }
+      // sombrero: cúpula (en el botón, casi un huevo)
+      const top = (u) => y0 + capH * 0.12 - capH * 1.12 * Math.pow(Math.max(0, 1 - u * u), st.bud ? 0.55 : 0.7);
+      const cap = [];
+      for (let i = 0; i <= 28; i++) { const u = -1 + 2 * i / 28; cap.push(P(u * RW, top(u))); }
+      path(cap); ctx.closePath();
+      ctx.fillStyle = sh(CAP[0], CAP[1], CAP[2], dk ? 0.72 : 0.9); ctx.fill();
+      ctx.strokeStyle = sh(CAPD[0], CAPD[1], CAPD[2], dk ? 0.4 : 0.45); ctx.lineWidth = 0.6; ctx.stroke();
+      // grabado: más denso hacia los bordes, siguiendo la curva
+      for (const m of st.m) {
+        const lit = 1 - Math.pow(Math.abs(m.u), 2); if (m.j < lit * 0.55) continue;
+        const yy = lerp(y0 + capH * 0.1, top(m.u), 0.15 + m.v * 0.8), [x, y] = P(m.u * RW * 0.94, yy);
+        const gl = (m.glyph + Math.floor(this.tp * 0.8 + m.j * 13)) % 3;
+        glyph0(x, y, a + m.u * 0.9, mS * (0.5 + 0.35 * m.j), gl === 1 ? 2 : gl, sh(CAPD[0], CAPD[1], CAPD[2], (0.25 + 0.45 * (1 - lit)) * (0.82 + 0.18 * Math.sin(this.tp * 2.2 + m.j * 47))));
+      }
+      // verrugas
+      for (const w of st.w) { const [x, y] = P(w.u * RW, lerp(y0 + capH * 0.12, top(w.u), w.v)); glyph0(x, y, 0, mS * w.r * (R / 46 + 0.6), 1, sh(WART[0], WART[1], WART[2], 0.95)); }
+    }
+    // esporas
+    for (const p of this.spores) {
+      if (p.t < 0) continue;
+      const k = clamp(p.t / p.life, 0, 1), al = Math.pow(Math.sin(Math.PI * k), 0.7) * (p.full ? 0.9 : 0.75);
+      const col = p.warm ? (dk ? [240, 150, 110] : [194, 86, 46]) : (dk ? WART : [150, 120, 80]);
+      glyph0(ox + p.x * K, oy + p.y * K, p.ph, mS * p.s, p.glyph, sh(col[0], col[1], col[2], al));
     }
   }
 }

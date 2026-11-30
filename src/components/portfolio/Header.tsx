@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "./BrandMark";
 import { ORDER_MOBILE, SECTIONS } from "./content";
 import { useMobileLayout } from "./useMobileLayout";
@@ -111,6 +111,20 @@ function Rama({ p, w, fr }: { p: number; w: number; fr: number[] }) {
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  // cerrar: con Escape o tocando fuera el foco vuelve al botón «Menú»; al elegir un enlace, sigue al ancla
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    if (refocus) btnRef.current?.focus();
+  };
+  useEffect(() => {
+    if (!open) return;
+    navRef.current?.querySelector("a")?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [open]);
   // el nombre ya es el titular del Hero: en la cabecera solo aparece al dejar el Hero atrás
   const [pastHero, setPastHero] = useState(false);
   // móvil: índice de progreso (línea fina como el micelio) con la sección en la que estás
@@ -141,6 +155,7 @@ export function Header() {
     return () => { cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); };
   }, []);
   return (
+    <>
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 md:px-10">
         <a href="#inicio" className="flex items-center gap-3" aria-label="Alicia Pérez · Inicio">
@@ -170,11 +185,12 @@ export function Header() {
           <ThemeToggle />
           <MotionToggle />
           <button
+            ref={btnRef}
             type="button"
             className="eyebrow inline-flex min-h-11 items-center px-2 md:hidden"
             aria-expanded={open}
             aria-controls="menu-movil"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => (open ? close(true) : setOpen(true))}
           >
             {open ? "Cerrar" : "Menú"}
           </button>
@@ -189,20 +205,30 @@ export function Header() {
           </span>
         </div>
       )}
-      {open && (
-        <nav id="menu-movil" aria-label="Móvil" className="border-t border-border bg-background md:hidden">
-          <ul className="px-6 py-4">
-            {(mobile ? [SECTIONS[0], ...ORDER_MOBILE.map((id) => SECTIONS.find((s) => s.id === id)!)] : SECTIONS).map((s, i) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} onClick={() => setOpen(false)} className="flex items-baseline gap-4 border-b border-border py-3 font-display text-2xl last:border-0">
-                  <span className="w-5 font-sans text-xs tabular-nums text-muted-foreground">{i > 0 ? String(i).padStart(2, "0") : ""}</span>
-                  {s.label}
-                </a>
-              </li>
-            ))}
+    </header>
+    {/* Menú móvil «Liquid Glass»: fuera del <header> a propósito (su backdrop-filter haría que el cristal
+        solo desenfocara la cabecera). Panel a la derecha; el contenido de la izquierda sigue a la vista. */}
+    {open && (
+      <div className="fv-glass-wrap md:hidden">
+        <button type="button" className="fv-glass-veil" aria-label="Cerrar el menú" tabIndex={-1} onClick={() => close(true)} />
+        <nav id="menu-movil" ref={navRef} aria-label="Móvil" className="fv-glass">
+          <ul>
+            {(mobile ? [SECTIONS[0], ...ORDER_MOBILE.map((id) => SECTIONS.find((s) => s.id === id)!)] : SECTIONS).map((s, i) => {
+              const current = mobile && i > 0 && prog.n === i;
+              return (
+                <li key={s.id}>
+                  <a href={`#${s.id}`} onClick={() => close(false)} aria-current={current ? "location" : undefined}>
+                    <span className="fv-glass-n">{i > 0 ? String(i).padStart(2, "0") : ""}</span>
+                    {s.label}
+                    {current && <i className="fv-glass-dot" aria-hidden="true" />}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
-      )}
-    </header>
+      </div>
+    )}
+    </>
   );
 }

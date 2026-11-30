@@ -84,13 +84,13 @@ export function Hero() {
         <div className="flex flex-wrap items-center gap-3">
           <a
             href="#proyectos"
-            className="inline-flex items-center gap-3 rounded-full bg-cta px-6 py-3 text-sm font-medium text-cta-foreground transition-opacity hover:opacity-90"
+            className="fv-pill fv-pill-cta inline-flex items-center gap-3 rounded-full px-6 py-3 text-sm font-medium"
           >
             Explorar proyectos <span aria-hidden="true">→</span>
           </a>
           <a
             href="#contacto"
-            className="inline-flex items-center rounded-full border border-foreground/30 px-6 py-3 text-sm font-medium transition-colors hover:bg-foreground/5"
+            className="fv-pill inline-flex items-center rounded-full px-6 py-3 text-sm font-medium"
           >
             Hablemos
           </a>

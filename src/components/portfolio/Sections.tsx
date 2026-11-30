@@ -5,7 +5,7 @@ import { Cuerda } from "./Cuerda";
 import { FlechaRizo } from "./FlechaRizo";
 import { ContactLily, ContactSetas, useReveal } from "./Flores";
 import { SectionIndex } from "./SectionHeader";
-import { CONTACT_LINKS, EDUCATION, EXPERIENCE, EXPERIENCE_INTRO, PROJECTS, SKILLS, type Entry } from "./content";
+import { CONTACT_LINKS, CREDENTIALS, EDUCATION, EXPERIENCE, EXPERIENCE_INTRO, PROJECTS, SKILLS, type Entry } from "./content";
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-10";
 
@@ -57,7 +57,7 @@ export function MobileBar() {
   }, []);
   return (
     <nav aria-label="Accesos rápidos" className={`fv-mbar${show ? " is-on" : ""}`} aria-hidden={!show} inert={!show}>
-      <a href="#proyectos" className="fv-mbar-cta">Proyectos</a>
+      <a href="#proyectos" className="fv-mbar-cta fv-pill fv-pill-cta">Proyectos</a>
       <a href="#contacto">Hablemos</a>
     </nav>
   );
@@ -129,6 +129,32 @@ function ContactLinks() {
 }
 
 /* 02 · Trayectoria — experiencia, formación, aptitudes y contacto en tres columnas */
+/* Credenciales de The Bridge bajo Formación. Móvil: lista (insignia, nombre completo, fecha, verificar).
+   Escritorio y tablet: tira de tres insignias en anillo con el nombre corto (el completo va en el enlace). */
+function Credentials({ list }: { list: boolean }) {
+  return (
+    <div className="fv-creds">
+      <p className="eyebrow text-muted-foreground">Credenciales</p>
+      <ul className={list ? "fv-creds-list" : "fv-creds-strip"}>
+        {CREDENTIALS.map((c) => (
+          <li key={c.img}>
+            <span className="fv-cred-badge">
+              <img src={c.img} alt="" width={512} height={512} loading="lazy" decoding="async" />
+            </span>
+            <span className="fv-cred-txt">
+              <span className="fv-cred-name">{list ? c.name : c.short}</span>
+              <time dateTime={c.dateIso}>{c.date}</time>
+              <a href={c.verify} target="_blank" rel="noreferrer" aria-label={`Verificar la credencial «${c.name}» (se abre en otra pestaña)`}>
+                Verificar <span aria-hidden="true">↗</span>
+              </a>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Journey({ n = 2, mobile = false }: { n?: number; mobile?: boolean }) {
   return (
     <section id="trayectoria" aria-labelledby="journey-title" className="relative scroll-mt-16 py-24 md:py-32">
@@ -146,6 +172,7 @@ export function Journey({ n = 2, mobile = false }: { n?: number; mobile?: boolea
           </Col>
           <Col title="Formación" fold={mobile}>
             <Entries items={EDUCATION} />
+            <Credentials list={mobile} />
           </Col>
           <div className="fv-wide">
             <Col title="Aptitudes" fold={mobile}>

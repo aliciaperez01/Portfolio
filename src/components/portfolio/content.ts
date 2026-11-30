@@ -25,7 +25,7 @@ export const EXPERIENCE_INTRO =
 
 export const EXPERIENCE: Entry[] = [
   {
-    when: "2025 – 2026",
+    when: "2026",
     title: "Departamento de calidad",
     place: "Turbopos",
     // confirmado por Alicia (29-nov)
@@ -45,6 +45,36 @@ export const EDUCATION: Entry[] = [
     title: "Desarrollo Web Full Stack con IA",
     place: "The Bridge · Sevilla",
     text: "Front-end, back-end, bases de datos, despliegue e integración de IA. Proyectos en equipo: Loopstock y Overlook.",
+  },
+];
+
+/** Credenciales de The Bridge (Open Badges v2). Imágenes oficiales en public/insignias (scripts/descargar-insignias.mjs);
+    «Verificar» abre la página pública de cada insignia. */
+const BADGE_PAGE = "https://campusvirtual.thebridge.tech/badges/badge.php?hash=";
+export const CREDENTIALS: { img: string; name: string; short: string; date: string; dateIso: string; verify: string }[] = [
+  {
+    img: "/insignias/credencial-01-ia-calidad-seguridad.png",
+    name: "Desarrollo con IA, Calidad y Seguridad",
+    short: "IA, calidad y seguridad",
+    date: "19 nov 2026",
+    dateIso: "2026-11-19",
+    verify: BADGE_PAGE + "95f652a22933ddca36a0c9b824171fafab2eea09",
+  },
+  {
+    img: "/insignias/credencial-02-javascript-avanzado.png",
+    name: "JavaScript Avanzado, Asincronía y Visualización",
+    short: "JavaScript avanzado",
+    date: "15 oct 2026",
+    dateIso: "2026-10-15",
+    verify: BADGE_PAGE + "6832b7c137b6fb9c17d16d2a8fcf4343906702ac",
+  },
+  {
+    img: "/insignias/credencial-03-fundamentos-web.png",
+    name: "Fundamentos Web (HTML, CSS, JavaScript y Git)",
+    short: "Fundamentos web",
+    date: "15 oct 2026",
+    dateIso: "2026-10-15",
+    verify: BADGE_PAGE + "11be7fb8c2add08bb1ce9e4568e7b31e40972377",
   },
 ];
 

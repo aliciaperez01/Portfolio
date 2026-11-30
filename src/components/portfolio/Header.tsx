@@ -3,6 +3,7 @@ import { BrandMark } from "./BrandMark";
 import { ORDER_MOBILE, SECTIONS } from "./content";
 import { useMobileLayout } from "./useMobileLayout";
 import { readPaused, setPaused, subscribePaused } from "./flores/motion";
+import { initPillGlow } from "./pillGlow";
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
@@ -112,6 +113,8 @@ function Rama({ p, w, fr }: { p: number; w: number; fr: number[] }) {
 export function Header() {
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
+  // la cabecera está siempre montada: desde aquí se activa el brillo que sigue al puntero en las píldoras de cristal
+  useEffect(() => initPillGlow(), []);
   const navRef = useRef<HTMLElement>(null);
   // cerrar: con Escape o tocando fuera el foco vuelve al botón «Menú»; al elegir un enlace, sigue al ancla
   const close = (refocus: boolean) => {

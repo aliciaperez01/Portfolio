@@ -305,7 +305,8 @@
 .fv-c-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
 .fv-c-links a:hover { text-decoration-color: var(--foreground); }
 /* móvil: las setas en su propia línea, posadas sobre la píldora de enviar (sus raíces se esconden tras ella) */
-.fv-setas { position: relative; order: -1; flex: 0 0 100%; max-width: 150px; aspect-ratio: 240 / 170; margin: 0 0 -26px 22px; }
+/* la mitad de arriba del lienzo es aire para las esporas: se sube sobre el contador para no dejar hueco */
+.fv-setas { position: relative; order: -1; flex: 0 0 100%; max-width: 150px; aspect-ratio: 240 / 170; margin: -92px 0 -26px 22px; pointer-events: none; }
 .fv-send { position: relative; z-index: 1; }
 .fv-setas-anchor { position: absolute; inset: 0; pointer-events: none; }
 .fv-form { position: relative; z-index: 1; max-width: 560px; }
@@ -314,9 +315,10 @@
 .fv-field label span { color: var(--cta); }
 .fv-field input, .fv-field textarea {
   display: block; width: 100%; margin-top: 8px; padding: 10px 0 12px; background: transparent; color: var(--foreground);
-  font-family: var(--font-display); font-size: 1.375rem; line-height: 1.4; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent);
+  font-family: var(--font-display); font-size: 1.125rem; line-height: 1.4; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent);
   border-radius: 0; transition: border-color .25s ease; }
-.fv-field textarea { resize: vertical; min-height: 8.5rem; font-size: 1.125rem; }
+/* 16 px como mínimo en los campos: por debajo, iOS amplía la página al tocarlos */
+.fv-field textarea { resize: vertical; min-height: 8.5rem; font-size: 1rem; }
 .fv-field input:hover, .fv-field textarea:hover { border-bottom-color: color-mix(in srgb, var(--foreground) 50%, transparent); }
 .fv-field input:focus-visible, .fv-field textarea:focus-visible { outline: none; border-bottom-color: var(--foreground); box-shadow: 0 1px 0 0 var(--foreground); }
 .fv-field [aria-invalid="true"] { border-bottom-color: var(--destructive); }
@@ -326,14 +328,20 @@
 .fv-status { min-height: 1.5em; margin: 18px 0 0; font-size: 0.875rem; color: var(--link); }
 .fv-status.is-error { color: var(--destructive); }
 .fv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+/* disponibilidad: una nota bajo «Hablemos.», no un anuncio */
+.fv-c-head p { margin-top: 18px; font-size: 0.9375rem; line-height: 1.6; }
+/* escritorio y tablet: «Proyectos» y «Hablemos.» (los dos a 72 px) bajan juntos a 60 px; «¡Hola!» tiene otro tamaño y no cambia */
+@media (min-width: 761px) { #projects-title, #contact-title { font-size: 3.75rem; } }
 @media (max-width: 1023px) { .fv-contact { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 @media (max-width: 760px) {
+  /* móvil: los tres titulares de sección que compartían 48 px bajan juntos a 40 px */
+  #about-title, #projects-title, #contact-title { font-size: 2.5rem; }
   .fv-contact { grid-template-columns: minmax(0, 1fr); }
   .fv-c-form { margin-top: 56px; }
   /* móvil: el lirio junto al título, detrás del texto */
   .fv-c-head { min-height: min(56vw, 240px); }
   .fv-c-head h2, .fv-c-head p { position: relative; z-index: 1; }
-  .fv-c-head p { max-width: 58%; }
+  .fv-c-head p { max-width: 58%; margin-top: 14px; font-size: 0.875rem; line-height: 1.55; }   /* disponibilidad: una nota, no un anuncio */
   .fv-c-head .fv-lily { position: absolute; right: -14px; top: 8px; width: 44vw; max-width: 200px; margin: 0; z-index: 0; }
 }
 
@@ -368,6 +376,77 @@
   .fv-glass { background: color-mix(in srgb, var(--background) 94%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .fv-glass, .fv-glass::before { animation: none; } }
+
+/* ---------- Píldoras de botón: liquid glass + iridiscencia, todo por dentro ----------
+   Sin borde de color: el tornasol (lavanda, cian, lima, melocotón) llena el interior del botón, sobre cristal
+   translúcido con desenfoque. Encima, el brillo del cristal: un reflejo curvo arriba y una luz suave abajo,
+   como una gota. La principal (cta) conserva su color, teñido por dentro del mismo tornasol.
+   Interacción (ratón): el reflejo y el centro del tornasol siguen al puntero (--mx / --my, desde pillGlow.ts)
+   con un pequeño retardo líquido; la píldora se eleva un poco y el tornasol gira. Al pulsar, se hunde. */
+@property --pill-a { syntax: "<angle>"; inherits: true; initial-value: 200deg; }
+@property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --pill-glow { syntax: "<number>"; inherits: true; initial-value: 0; }
+.fv-pill { position: relative; isolation: isolate; overflow: hidden; color: var(--foreground);
+  background: color-mix(in srgb, var(--background) 30%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), 0 10px 26px -16px rgb(20 30 24 / .45);
+  transition: --pill-a 1.1s ease, --mx .35s ease-out, --my .35s ease-out, --pill-glow .35s ease, box-shadow .3s ease, transform .3s cubic-bezier(.2, .9, .3, 1.3); }
+/* tornasol dentro del botón: su centro va hacia el puntero */
+.fv-pill::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; opacity: .62;
+  background:
+    radial-gradient(120% 140% at 15% 120%, rgb(232 185 168 / .9), transparent 55%),
+    conic-gradient(from var(--pill-a) at calc(70% + (var(--mx) - 50%) * .5) var(--my), rgb(201 179 224), rgb(147 198 210), rgb(214 219 140), rgb(232 185 168), rgb(201 179 224)); }
+/* brillo del cristal: reflejo que sigue al puntero (arriba en reposo), destello puntual al pasar y luz que rebota abajo */
+.fv-pill::after { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background:
+    radial-gradient(34px 26px at var(--mx) var(--my), rgb(255 255 255 / calc(.55 * var(--pill-glow))), rgb(255 255 255 / 0) 100%),
+    radial-gradient(70% 60% at var(--mx) -10%, rgb(255 255 255 / .75), rgb(255 255 255 / 0) 70%),
+    radial-gradient(60% 50% at calc(100% - var(--mx)) 115%, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 70%); }
+.fv-pill:hover { --pill-a: 340deg; --pill-glow: 1; transform: translateY(-2px) scale(1.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45), 0 18px 34px -14px rgb(20 30 24 / .55); }
+.fv-pill:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
+.fv-pill:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+/* principal: su color, translúcido, con el tornasol fundido por dentro (luz suave) */
+.fv-pill-cta { color: var(--cta-foreground); background: color-mix(in srgb, var(--cta) 82%, transparent); }
+.fv-pill-cta::before { opacity: .7; mix-blend-mode: soft-light; }
+.fv-pill-cta::after { opacity: .7; }
+.dark .fv-pill { background: color-mix(in srgb, var(--background) 25%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 10px 26px -16px rgb(0 0 0 / .6); }
+.dark .fv-pill::before { opacity: .32; }
+.dark .fv-pill::after { opacity: .45; }
+.dark .fv-pill-cta { background: color-mix(in srgb, var(--cta) 85%, transparent); }
+.dark .fv-pill-cta::before { opacity: .75; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fv-pill { background: color-mix(in srgb, var(--background) 90%, transparent); }
+  .fv-pill-cta { background: var(--cta); }
+}
+@media (prefers-reduced-motion: reduce) { .fv-pill { transition: none; } .fv-pill:hover, .fv-pill:active { transform: none; } }
+
+/* ---------- Formación: credenciales de The Bridge (insignias oficiales, sin alterar) ---------- */
+.fv-creds { margin-top: 36px; }
+.fv-creds ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.fv-cred-badge img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fv-cred-txt { display: flex; flex-direction: column; }
+.fv-cred-name { font-family: var(--font-display); line-height: 1.3; }
+.fv-cred-txt time { font-size: 0.75rem; color: var(--muted-foreground); }
+.fv-cred-txt a { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; font-size: 0.75rem;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
+.fv-cred-txt a:hover { text-decoration-color: var(--foreground); }
+.fv-cred-txt a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 3px; }
+/* escritorio y tablet: tira de tres insignias en un anillo fino (doble aro, como una órbita) */
+.fv-creds-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 420px; }
+.fv-creds-strip li { text-align: center; }
+.fv-creds-strip .fv-cred-badge { display: grid; place-items: center; width: min(84px, 100%); aspect-ratio: 1; margin: 0 auto; padding: 10px; box-sizing: border-box;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+  box-shadow: 0 0 0 5px transparent, 0 0 0 6px color-mix(in srgb, var(--foreground) 10%, transparent); }
+.fv-creds-strip .fv-cred-txt { align-items: center; margin-top: 12px; gap: 2px; }
+.fv-creds-strip .fv-cred-name { font-size: 0.875rem; }
+.fv-creds-strip .fv-cred-txt a { align-self: center; }
+/* móvil: lista con la insignia pequeña, nombre completo, fecha y verificar */
+.fv-creds-list li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); }
+.fv-creds-list .fv-cred-badge { width: 52px; height: 52px; }
+.fv-creds-list .fv-cred-name { font-size: 0.9375rem; }
 
 /* ---------- 01 · Hola: retrato pendiente + presentación ---------- */
 .fv-hello { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 110px); align-items: center; margin-top: 56px; }
@@ -503,13 +582,20 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
   .fv-car-ctl button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
   /* barra inferior fija: aparece al dejar el Hero y se oculta en Contacto */
+  /* barra inferior: la misma piel de cristal iridiscente que las píldoras */
   .fv-mbar { display: flex; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-    gap: 8px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--background) 88%, transparent);
-    border: 1px solid color-mix(in srgb, var(--foreground) 18%, transparent); backdrop-filter: blur(6px);
+    gap: 8px; padding: 6px; border-radius: 999px; isolation: isolate;
+    background: color-mix(in srgb, var(--background) 55%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25), 0 12px 30px -16px rgb(20 30 24 / .45);
     transform: translateY(140%); transition: transform .35s ease; }
+  /* tornasol por dentro de la barra (sin borde de color) */
+  .fv-mbar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .35;
+    background: conic-gradient(from 200deg at 70% 50%, rgb(201 179 224), rgb(147 198 210), rgb(214 219 140), rgb(232 185 168), rgb(201 179 224)); }
+  .dark .fv-mbar::before { opacity: .18; }
   .fv-mbar.is-on { transform: none; }
   .fv-mbar a { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; color: var(--foreground); }
-  .fv-mbar a.fv-mbar-cta { background: var(--cta); color: var(--cta-foreground); }
+  .fv-mbar a.fv-pill-cta { color: var(--cta-foreground); }
   .fv-mbar a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .fv-mbar { transition: none; } }
   /* índice de progreso bajo la cabecera: línea fina (lima) que avanza con el scroll y la sección actual */

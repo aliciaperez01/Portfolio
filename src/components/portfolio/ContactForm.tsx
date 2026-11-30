@@ -165,7 +165,7 @@ export function ContactForm({ deco }: { deco?: ReactNode } = {}) {
         <button
           type="submit"
           disabled={status.kind === "sending"}
-          className="fv-send inline-flex items-center gap-3 rounded-full bg-cta px-6 py-3 text-sm font-medium text-cta-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="fv-send fv-pill fv-pill-cta inline-flex items-center gap-3 rounded-full px-6 py-3 text-sm font-medium disabled:opacity-60"
         >
           Enviar mensaje <span aria-hidden="true">→</span>
         </button>

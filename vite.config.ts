@@ -11,5 +11,13 @@ import { nitro } from "nitro/vite";
 export default defineConfig({
   // 3001: el 3000 lo usa otro proyecto. Si también estuviera ocupado, Vite toma el siguiente libre.
   server: { port: 3001 },
-  plugins: [tsConfigPaths(), tailwindcss(), tanstackStart(), nitro(), viteReact()],
+  plugins: [
+    tsConfigPaths(),
+    tailwindcss(),
+    // GitHub Pages solo sirve archivos: en la compilación se genera el HTML de cada página (prerender),
+    // siguiendo los enlaces desde la portada (/, /aviso-legal y /privacidad), cada una en su carpeta con index.html
+    tanstackStart({ prerender: { enabled: true, crawlLinks: true, autoSubfolderIndex: true, failOnError: true } }),
+    nitro(),
+    viteReact(),
+  ],
 });

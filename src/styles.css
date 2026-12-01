@@ -234,6 +234,9 @@
 .fv-disc li:nth-child(1) span { color: var(--pizarra); } .fv-disc li:nth-child(2) span { color: var(--oliva); } .fv-disc li:nth-child(3) span { color: var(--polen-tinta); }
 .dark .fv-disc li:nth-child(1) span { color: var(--iris); } .dark .fv-disc li:nth-child(2) span { color: var(--lima); } .dark .fv-disc li:nth-child(3) span { color: var(--polen-claro); }
 .fv-htext { position: absolute; z-index: 3; left: var(--name-x); bottom: 14%; isolation: isolate; }
+/* el puesto, sobre los botones: discreto pero legible de un vistazo */
+.fv-role { margin: 0 0 18px; font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--foreground); }
+@media (max-width: 760px) { .fv-role { font-size: 0.6875rem; letter-spacing: 0.12em; white-space: nowrap; } }
 /* claro suave bajo la frase y los botones: se leen aunque la flor pase por detrás */
 .fv-htext::before { content: ""; position: absolute; z-index: -1; inset: -36px -12%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--background) 90%, transparent) 45%, transparent); }
@@ -315,6 +318,10 @@
 /* la mitad de arriba del lienzo es aire para las esporas: se sube sobre el contador para no dejar hueco */
 .fv-setas { position: relative; order: -1; flex: 0 0 100%; max-width: 150px; aspect-ratio: 240 / 170; margin: -92px 0 -26px 22px; pointer-events: none; }
 .fv-send { position: relative; z-index: 1; }
+/* con setas (móvil y tablet): las setas en su línea y la píldora debajo, siempre juntas */
+.fv-send-row.has-deco { flex-direction: column; align-items: flex-start; }
+/* la mitad de arriba del lienzo de las setas es aire para las esporas: sube sobre el contador sin empujar la píldora */
+.fv-send-row.has-deco .fv-setas { flex: none; width: 150px; margin-top: -60px; margin-bottom: -26px; }
 .fv-setas-anchor { position: absolute; inset: 0; pointer-events: none; }
 .fv-form { position: relative; z-index: 1; max-width: 560px; }
 .fv-field { margin-top: 28px; }
@@ -356,7 +363,7 @@
 .fv-glass-wrap { position: fixed; inset: 0; z-index: 45; }   /* bajo la cabecera (z 50): «Cerrar» sigue a mano */
 .fv-glass-veil { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; cursor: default;
   background: color-mix(in srgb, var(--foreground) 6%, transparent); }
-.fv-glass { position: absolute; top: 100px; right: 8px;   /* bajo la cabecera y su índice de progreso */ width: min(72vw, 288px); padding: 10px 20px; border-radius: 22px;
+.fv-glass { position: absolute; top: 100px; right: 8px;   /* bajo la cabecera y su índice de progreso */ width: min(56vw, 228px); padding: 8px 18px; border-radius: 22px;
   background: color-mix(in srgb, var(--background) 52%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -18px rgb(20 30 24 / 0.35);
@@ -375,10 +382,13 @@
 .dark .fv-glass::before { opacity: .4; }
 .fv-glass ul { margin: 0; padding: 0; list-style: none; }
 .fv-glass li + li { border-top: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); }
-.fv-glass a { display: flex; align-items: center; gap: 12px; min-height: 48px; font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.2; color: var(--foreground); }
+/* secciones alineadas a la derecha, hacia el borde del que sale el panel */
+.fv-glass a { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 48px; text-align: right;
+  font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.2; color: var(--foreground); }
 .fv-glass a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 8px; }
 .fv-glass-n { width: 18px; font-family: var(--font-sans, inherit); font-size: 0.6875rem; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
-.fv-glass-dot { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--cta); }
+/* el punto de la sección actual va al otro lado, a la izquierda del número */
+.fv-glass-dot { order: -1; width: 7px; height: 7px; margin-right: auto; border-radius: 50%; background: var(--cta); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .fv-glass { background: color-mix(in srgb, var(--background) 94%, transparent); }
 }
@@ -390,6 +400,8 @@
    como una gota. La principal (cta) conserva su color, teñido por dentro del mismo tornasol.
    Interacción (ratón): el reflejo y el centro del tornasol siguen al puntero (--mx / --my, desde pillGlow.ts)
    con un pequeño retardo líquido; la píldora se eleva un poco y el tornasol gira. Al pulsar, se hunde. */
+/* tornasol con colores de la paleta: iris, liquen, lima y rubor (antes lavanda, cian y melocotón, demasiado vivos) */
+:root { --tor-1: #8C96C8; --tor-2: #B8BCA0; --tor-3: #D6DB8C; --tor-4: #C99A97; }
 @property --pill-a { syntax: "<angle>"; inherits: true; initial-value: 200deg; }
 @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
 @property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
@@ -400,10 +412,10 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28), 0 10px 26px -16px rgb(20 30 24 / .45);
   transition: --pill-a 1.1s ease, --mx .35s ease-out, --my .35s ease-out, --pill-glow .35s ease, box-shadow .3s ease, transform .3s cubic-bezier(.2, .9, .3, 1.3); }
 /* tornasol dentro del botón: su centro va hacia el puntero */
-.fv-pill::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; opacity: .62;
+.fv-pill::before { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none; opacity: .55;
   background:
-    radial-gradient(120% 140% at 15% 120%, rgb(232 185 168 / .9), transparent 55%),
-    conic-gradient(from var(--pill-a) at calc(70% + (var(--mx) - 50%) * .5) var(--my), rgb(201 179 224), rgb(147 198 210), rgb(214 219 140), rgb(232 185 168), rgb(201 179 224)); }
+    radial-gradient(120% 140% at 15% 120%, rgb(201 154 151 / .85), transparent 55%),
+    conic-gradient(from var(--pill-a) at calc(70% + (var(--mx) - 50%) * .5) var(--my), var(--tor-1), var(--tor-2), var(--tor-3), var(--tor-4), var(--tor-1)); }
 /* brillo del cristal: reflejo que sigue al puntero (arriba en reposo), destello puntual al pasar y luz que rebota abajo */
 .fv-pill::after { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; pointer-events: none;
   background:
@@ -428,6 +440,72 @@
   .fv-pill-cta { background: var(--cta); }
 }
 @media (prefers-reduced-motion: reduce) { .fv-pill { transition: none; } .fv-pill:hover, .fv-pill:active { transform: none; } }
+
+/* ---------- Botones de la cabecera: tema y pausa como las píldoras de botón (redondas del todo, cristal iridiscente) ---------- */
+.fv-ibtn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; }
+.fv-ibtn svg { position: relative; z-index: 1; }
+.fv-motion { width: 42px; height: 42px; }   /* círculo, igual que el de tema */
+.fv-motion svg { width: 16px; height: 16px; }
+@media (min-width: 768px) { .fv-ibtn { height: 36px; } }
+
+/* Interruptor de tema: un círculo de cristal iridiscente con una sola escena (sol o luna y la rama de margaritas). */
+.fv-theme { width: 42px; height: 42px; }
+@media (min-width: 768px) { .fv-theme, .fv-motion { width: 40px; height: 40px; } }
+.fv-theme-scene { width: 32px; height: 26px; overflow: visible; }
+
+/* piezas de la escena */
+.fv-sun, .fv-moon, .fv-daisy, .fv-daisy-neck, .fv-daisy-head, .fv-daisy-petals, .fv-daisy-eye { transform-box: view-box; }
+.fv-sun, .fv-moon { transform-origin: 4.6px 5px; }
+.fv-sun circle { fill: #E0A64C; }
+.fv-sun line { stroke: #E0A64C; stroke-width: 1; stroke-linecap: round; }
+.fv-moon > path:first-child { fill: #EDE8D2; }
+.fv-star { fill: #D6DB8C; }
+.fv-daisy { transform-origin: 19px 24px; }
+.fv-daisy-stem { fill: none; stroke: #5F8A5C; stroke-width: .8; stroke-linecap: round; }
+.fv-daisy-branch { stroke-width: .65; }
+.fv-daisy-leaf { fill: none; stroke: #7DA071; stroke-width: .55; stroke-linecap: round; }
+.fv-petal { stroke: rgb(30 42 34 / .34); stroke-width: .2; transition: fill .5s ease; }
+.fv-petal-back { fill: #DCD6C1; }
+.fv-eye-dot { fill: #9A6418; opacity: .7; }
+.dark .fv-petal-back { fill: #BDB8A3; }
+
+/* Amanecer (estado claro): la luna baja y se apaga, el sol sube desde abajo; las flores se levantan
+   (cabeza, cuello y rama, en ese orden) y después se abren. */
+.fv-sun { transition: transform .8s cubic-bezier(.3, .9, .3, 1) .15s, opacity .6s ease .15s; }
+.fv-moon { opacity: 0; transform: translateY(9px); transition: transform .6s cubic-bezier(.4, 0, .2, 1), opacity .4s ease; }
+.fv-daisy-head { transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.fv-daisy-neck { transition: transform .7s cubic-bezier(.4, 0, .2, 1) .1s; }
+.fv-daisy { transition: transform .8s cubic-bezier(.4, 0, .2, 1) .22s; }
+.fv-daisy-petals, .fv-daisy-eye { transition: transform .7s cubic-bezier(.3, 1.2, .4, 1) .55s; }
+
+/* Anochecer: el sol se pone (baja y se apaga) y la luna sube desde abajo con sus estrellas; las flores primero
+   se cierran y luego caen dormidas, en cadena y con peso (rama, cuello y cabeza, con un leve rebote al final). */
+.dark .fv-sun { opacity: 0; transform: translateY(9px); transition: transform .6s cubic-bezier(.4, 0, .2, 1), opacity .45s ease; }
+.dark .fv-moon { opacity: 1; transform: none; transition: transform .9s cubic-bezier(.3, 1.25, .45, 1) .2s, opacity .6s ease .2s; }
+.dark .fv-daisy-petals { transform: scale(.16, .82); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.dark .fv-daisy-eye { transform: scale(.42); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.dark .fv-daisy { transform: rotate(7deg); transition: transform 1s cubic-bezier(.35, 1.2, .5, 1) .25s; }
+.dark .fv-fl-a { transform: rotate(-62deg); transition: transform 1.05s cubic-bezier(.35, 1.3, .5, 1) .37s; }
+.dark .fv-fl-a .fv-daisy-head { transform: rotate(-96deg); transition: transform 1.15s cubic-bezier(.3, 1.45, .45, 1) .5s; }
+.dark .fv-fl-b { transform: rotate(56deg); transition: transform 1.05s cubic-bezier(.35, 1.3, .5, 1) .47s; }
+.dark .fv-fl-b .fv-daisy-head { transform: rotate(92deg); transition: transform 1.15s cubic-bezier(.3, 1.45, .45, 1) .62s; }
+
+/* al pasar el ratón: de día las flores se mecen; de noche las cabezas dormidas se balancean un poco */
+.fv-theme:hover .fv-fl-a { transform: rotate(-7deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); }
+.fv-theme:hover .fv-fl-b { transform: rotate(8deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1) .05s; }
+.dark .fv-theme:hover .fv-fl-a { transform: rotate(-62deg); }
+.dark .fv-theme:hover .fv-fl-b { transform: rotate(56deg); }
+.dark .fv-theme:hover .fv-fl-a .fv-daisy-head { transform: rotate(-80deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); }
+.dark .fv-theme:hover .fv-fl-b .fv-daisy-head { transform: rotate(76deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .fv-sun, .fv-moon, .fv-daisy, .fv-daisy-neck, .fv-daisy-head, .fv-daisy-petals, .fv-daisy-eye,
+  .dark .fv-sun, .dark .fv-moon, .dark .fv-daisy, .dark .fv-daisy-neck, .dark .fv-daisy-head, .dark .fv-daisy-petals, .dark .fv-daisy-eye { transition: none !important; } }
+
+/* Cambio de tema fluido: el tema nuevo se revela en un círculo que nace del interruptor (View Transitions).
+   Sin esa API, los colores se funden medio segundo. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.fv-theme-anim, .fv-theme-anim *, .fv-theme-anim *::before, .fv-theme-anim *::after {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease, stroke .5s ease, opacity .5s ease, transform .6s cubic-bezier(.5, 1.45, .45, 1) !important; }
 
 /* ---------- Pie de página ---------- */
 .fv-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
@@ -626,7 +704,7 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
     transform: translateY(140%); transition: transform .35s ease; }
   /* tornasol por dentro de la barra (sin borde de color) */
   .fv-mbar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: .35;
-    background: conic-gradient(from 200deg at 70% 50%, rgb(201 179 224), rgb(147 198 210), rgb(214 219 140), rgb(232 185 168), rgb(201 179 224)); }
+    background: conic-gradient(from 200deg at 70% 50%, var(--tor-1), var(--tor-2), var(--tor-3), var(--tor-4), var(--tor-1)); }
   .dark .fv-mbar::before { opacity: .18; }
   .fv-mbar.is-on { transform: none; }
   .fv-mbar a { flex: 1; display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-size: 0.9rem; font-weight: 500; color: var(--foreground); }
@@ -708,6 +786,10 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
 .fv-pmore, .fv-plink { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: 0; padding: 0 0 8px;
   border: 0; border-radius: 0; background: none; text-decoration: none; }
 .fv-plink { align-self: flex-start; }
+/* «Visitar web» y «Código» en una fila al pie de la tarjeta */
+.fv-plinks { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.fv-plinks .fv-plink { margin-top: 0; padding-top: 0; }
+.fv-pcard.t-portfolio { --p-accent: #E58A5C; --p-radius: 6px; }   /* el propio portfolio: su paleta de noche con acento polen */
 .fv-ptags { margin-bottom: 16px; }   /* separación con «Visitar web» (que ya no lleva relleno arriba) */
 .fv-cuerda { position: absolute; left: 0; bottom: 2px; width: 100%; height: 12px; overflow: visible; pointer-events: none; }
 .fv-cuerda path { fill: none; stroke: var(--p-accent); stroke-width: 1.3; stroke-linecap: round; transition: stroke-width .2s ease; }

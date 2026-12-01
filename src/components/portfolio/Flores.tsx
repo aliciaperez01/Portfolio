@@ -81,6 +81,8 @@ export function Hero() {
         </li>
       </ol>
       <div ref={textRef} className="fv-htext">
+        {/* el puesto, legible en los primeros segundos (lo que busca quien selecciona) */}
+        <p className="fv-role">Desarrolladora frontend junior · Sevilla</p>
         <div className="flex flex-wrap items-center gap-3">
           <a
             href="#proyectos"
@@ -152,7 +154,7 @@ export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
           </figure>
           <div className="fv-reveal fv-from-right">
             <h2 id="about-title" className="fv-about-title">¡Hola!</h2>
-            <p className="fv-lede">Soy Alicia, desarrolladora web full stack junior en Sevilla.</p>
+            <p className="fv-lede">Soy Alicia, desarrolladora frontend junior con base full stack, en Sevilla.</p>
             <p className="fv-par">
               Lo que me atrae es <span className="fv-k">lo visual</span>: el diseño y crear algo desde cero, desde la
               primera idea hasta que funciona. He terminado el bootcamp de Desarrollo Web Full Stack con IA de The Bridge,
@@ -185,7 +187,7 @@ export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
    - "arch" (móvil): junto al título; termina de abrirse mientras sigue a la vista.
    Mientras se escribe en el formulario se mece un poco; las setas sueltan esporas al enviar.
    ------------------------------------------------------------------ */
-export function ContactLily({ shape = "arch", endSelector }: { shape?: "arch" | "tall"; endSelector?: string }) {
+export function ContactLily({ shape = "arch", endSelector, setas = true }: { shape?: "arch" | "tall"; endSelector?: string; setas?: boolean }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -195,7 +197,7 @@ export function ContactLily({ shape = "arch", endSelector }: { shape?: "arch" | 
     const cv = cvRef.current;
     const anchor = anchorRef.current;
     if (!box || !cv || !anchor) return;
-    const lirio = new Lirio(box, cv, anchor, box, shape, { progress: true });
+    const lirio = new Lirio(box, cv, anchor, box, shape, { progress: true, setas });
     const offPaused = subscribePaused((p) => lirio.setPaused(p));
     const offTheme = subscribeTheme((d) => lirio.setDark(d));
     const offContact = subscribeContact((s) => (s === "typing" ? lirio.nudge() : lirio.release(s === "sent" ? "full" : "puff")));
@@ -227,7 +229,7 @@ export function ContactLily({ shape = "arch", endSelector }: { shape?: "arch" | 
       removeEventListener("scroll", onScroll);
       lirio.destroy();
     };
-  }, [shape, endSelector]);
+  }, [shape, endSelector, setas]);
 
   return (
     <div ref={boxRef} className="fv-lily" aria-hidden="true">

@@ -161,7 +161,7 @@ export function ContactForm({ deco }: { deco?: ReactNode } = {}) {
         <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center gap-5">
+      <div className={`mt-10 flex flex-wrap items-center gap-5${deco ? " fv-send-row has-deco" : ""}`}>
         <button
           type="submit"
           disabled={status.kind === "sending"}

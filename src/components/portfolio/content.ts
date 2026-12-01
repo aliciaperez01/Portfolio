@@ -14,14 +14,14 @@ export type SectionId = (typeof ORDER_DESKTOP)[number];
 /** El Hero (Inicio) es la introducción, no una sección numerada: Hola es la 01. */
 export const TOTAL = SECTIONS.length - 1;
 
-export const INTERESTS = ["Diseño", "Programación", "Videojuegos"];
+export const INTERESTS = ["Diseño", "Programación", "Ilustración", "Animación", "Sistemas de diseño", "Accesibilidad", "Videojuegos"];
 
 export type Entry = { when: string; title: string; place?: string; text?: string };
 
 /** Sin experiencia en desarrollo web todavía: se cuenta la experiencia en servicios y sistemas que aporta
     al desarrollo. La entrada da el hilo común a las dos experiencias. */
 export const EXPERIENCE_INTRO =
-  "Conozco los servicios desde dentro: cómo se atienden, dónde fallan y cómo se mide su calidad. Es la mirada que llevo al desarrollo.";
+  "Conozco los servicios desde dentro: cómo se atienden, qué se puede mejorar y cómo se mide su calidad. Es la mirada que llevo al desarrollo.";
 
 export const EXPERIENCE: Entry[] = [
   {
@@ -80,10 +80,10 @@ export const CREDENTIALS: { img: string; name: string; short: string; date: stri
 
 /** Aptitudes del CV. */
 export const SKILLS: { title: string; items: string[] }[] = [
-  { title: "Front-end", items: ["HTML", "CSS", "JavaScript", "React"] },
+  { title: "Front-end", items: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Tailwind CSS", "Canvas 2D", "Diseño responsive", "Accesibilidad web"] },
   { title: "Back-end", items: ["Node.js", "APIs REST", "Swagger", "Postman"] },
   { title: "Datos", items: ["MongoDB", "Supabase"] },
-  { title: "Herramientas e IA", items: ["Git y GitHub", "Figma", "Modelos de lenguaje", "Agentes de IA"] },
+  { title: "Herramientas e IA", items: ["Git y GitHub", "Vite", "Figma", "Sistemas de diseño", "Modelos de lenguaje", "Agentes de IA"] },
   { title: "Personales", items: ["Atención al cliente", "Resolución de incidencias", "Trabajo en equipo", "Inglés C1", "Francés B1"] },
 ];
 
@@ -101,7 +101,7 @@ export type Project = {
   /** Captura del proyecto (en public/proyectos); sin ella, la tarjeta muestra «Captura próximamente». */
   shot?: { src: string; alt: string };
   /** Estilo de la tarjeta, tomado del diseño de cada proyecto (colores y tipografía de su web). */
-  theme: "framewave" | "loopstock" | "overlook" | "altern";
+  theme: "framewave" | "portfolio" | "loopstock" | "overlook" | "altern";
 };
 
 export const PROJECTS: Project[] = [
@@ -115,6 +115,19 @@ export const PROJECTS: Project[] = [
     tags: ["JavaScript", "API TMDB", "Leaflet", "Chart.js"],
     href: "https://aliciaperez01.github.io/FRAMEWAVE",
     shot: { src: "/proyectos/framewave-portada-v3.jpg", alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
+  },
+  {
+    // el propio portfolio: el proyecto de frontend más completo (segundo, tras FrameWave)
+    name: "Este portfolio",
+    theme: "portfolio",
+    kind: "Personal · Diseño y desarrollo frontend",
+    status: "Terminado",
+    summary:
+      "Portfolio diseñado y programado desde cero: flores, micelio y setas animados en canvas, modo oscuro con transición fluida, interruptor de tema ilustrado, versión móvil propia, formulario con Formspree y páginas legales.",
+    role: "Diseño y dirección visual míos; desarrollo en React y TypeScript: animación en canvas con control de rendimiento, cambio de tema con View Transitions, interacciones de cristal líquido, formulario validado y conectado a Formspree, rutas legales y accesibilidad (teclado, lectores de pantalla y movimiento reducido).",
+    tags: ["React", "TypeScript", "Tailwind", "Canvas", "Accesibilidad", "Formspree"],
+    repo: "https://github.com/aliciaperez01/aliciaperez01.github.io",   // repositorio renombrado para publicar en la raíz de GitHub Pages
+    shot: { src: "/proyectos/portfolio-portada.jpg", alt: "Este portfolio en modo oscuro: el nombre Alicia Pérez con la flor de marcas detrás y el puesto, desarrolladora frontend junior" },
   },
   {
     name: "Loopstock",

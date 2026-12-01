@@ -6,6 +6,7 @@ import { Cuerda } from "./Cuerda";
 import { FlechaRizo } from "./FlechaRizo";
 import { ContactLily, ContactSetas, useReveal } from "./Flores";
 import { SectionIndex } from "./SectionHeader";
+import { useMedia } from "./useMobileLayout";
 import { CONTACT_LINKS, CREDENTIALS, EDUCATION, EXPERIENCE, EXPERIENCE_INTRO, PROJECTS, SKILLS, type Entry } from "./content";
 
 const wrap = "mx-auto max-w-7xl px-6 md:px-10";
@@ -295,11 +296,24 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
                     ))}
                     {more && openP !== i && p.tags.length > 3 && <li aria-label={`y ${p.tags.length - 3} más`}>+{p.tags.length - 3}</li>}
                   </ul>
-                  {p.href && (
-                    <a href={p.href} target="_blank" rel="noreferrer" className="fv-plink">
-                      Visitar web <span aria-hidden="true" className="fv-plink-ico">↗</span>
-                      <Cuerda />
-                    </a>
+                  {(p.href || p.repo) && (
+                    <div className="fv-plinks">
+                      {p.href && (
+                        <a href={p.href} target="_blank" rel="noreferrer" className="fv-plink">
+                          Visitar web <span aria-hidden="true" className="fv-plink-ico">↗</span>
+                          <span className="sr-only"> de {p.name} (se abre en otra pestaña)</span>
+                          <Cuerda />
+                        </a>
+                      )}
+                      {/* «Código»: el repositorio, para quien quiera revisar cómo está hecho */}
+                      {p.repo && (
+                        <a href={p.repo} target="_blank" rel="noreferrer" className="fv-plink">
+                          Código <span aria-hidden="true" className="fv-plink-ico">↗</span>
+                          <span className="sr-only"> de {p.name} en GitHub (se abre en otra pestaña)</span>
+                          <Cuerda />
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               </li>
@@ -328,6 +342,8 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
    campanas junto al título y raíz con setas junto al botón de enviar (allí termina el micelio).
    En móvil: lirio junto al título y setas junto al botón. */
 export function Contact({ n = 4, mobile = false }: { n?: number; mobile?: boolean }) {
+  // tablet: mismo lirio alto que en escritorio, pero las setas van posadas sobre la píldora de enviar (como en móvil)
+  const tablet = useMedia("(min-width: 761px) and (max-width: 1023px)");
   return (
     <section id="contacto" aria-labelledby="contact-title" className="relative scroll-mt-16 overflow-hidden border-t border-border py-24 md:py-36">
       <div className={`${wrap} relative`}>
@@ -345,11 +361,11 @@ export function Contact({ n = 4, mobile = false }: { n?: number; mobile?: boolea
             <ContactLinks />
           </div>
           <div className="fv-c-form">
-            <ContactForm deco={mobile ? <ContactSetas /> : undefined} />
+            <ContactForm deco={mobile || tablet ? <ContactSetas /> : undefined} />
           </div>
           {!mobile && (
             <div className="fv-c-plant">
-              <ContactLily key="tall" shape="tall" endSelector="#contacto .fv-send" />
+              <ContactLily key={tablet ? "tall-t" : "tall"} shape="tall" endSelector="#contacto .fv-send" setas={!tablet} />
             </div>
           )}
         </div>

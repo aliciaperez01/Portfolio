@@ -28,7 +28,8 @@ export declare class Lirio {
     anchor: HTMLElement,
     hoverEl: HTMLElement | null,
     shape?: "arch" | "tall" | "setas",
-    opts?: { progress?: boolean },
+    /** setas: false quita las setas de la raíz del lirio alto (en tablet van sobre el botón de enviar). */
+    opts?: { progress?: boolean; setas?: boolean },
   );
   setProgress(p: number): void;
   nudge(): void;

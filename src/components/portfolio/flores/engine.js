@@ -793,6 +793,7 @@ export class Lirio {
     // setas (Amanita muscaria): pie con anillo, sombrero con verrugas; sueltan esporas al enviar
     this.setas = this.tall ? [{ x: 300, y: 1082, R: 46, ph: 0.4 }, { x: 352, y: 1086, R: 26, ph: 1.7 }, { x: 256, y: 1088, R: 15, bud: true, ph: 2.9 }]
       : this.onlySetas ? [{ x: 92, y: 152, R: 40, ph: 0.4 }, { x: 142, y: 156, R: 24, ph: 1.7 }, { x: 52, y: 158, R: 13, bud: true, ph: 2.9 }] : [];
+    if (opts && opts.setas === false) this.setas = [];   // tablet: las setas van aparte, sobre el botón de enviar
     for (const st of this.setas) {
       st.w = []; st.m = [];
       for (let i = 0, n = st.bud ? 4 : Math.round(st.R * 0.32); i < n; i++) st.w.push({ u: (R() * 2 - 1) * 0.78, v: 0.3 + R() * 0.62, r: 0.6 + R() * 0.8 });

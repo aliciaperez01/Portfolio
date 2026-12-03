@@ -27,13 +27,13 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       // vista previa al compartir (LinkedIn, WhatsApp…): nombre, flor y puesto, con la dirección completa
       // (algunos servicios no aceptan rutas relativas)
-      { property: "og:url", content: "https://aliciaperez01.github.io/Portfolio/" },
-      { property: "og:image", content: "https://aliciaperez01.github.io/Portfolio/og-alicia-perez.jpg" },
+      { property: "og:url", content: "https://aliciaperez01.github.io/" },
+      { property: "og:image", content: "https://aliciaperez01.github.io/og-alicia-perez.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Alicia Pérez, desarrolladora frontend junior en Sevilla, junto a una flor hecha de marcas" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://aliciaperez01.github.io/Portfolio/og-alicia-perez.jpg" },
+      { name: "twitter:image", content: "https://aliciaperez01.github.io/og-alicia-perez.jpg" },
     ],
   }),
   component: Index,

@@ -137,7 +137,7 @@ Formspree del portfolio).
 
 ## 6. Publicación (GitHub Pages)
 
-La web se publica en **https://aliciaperez01.github.io/portfolio/** desde el repositorio `portfolio` (base de Vite `/portfolio/`).
+La web se publica en **https://aliciaperez01.github.io/Portfolio/** desde el repositorio `Portfolio` (base de Vite `/Portfolio/`).
 
 - `npm run build` genera el HTML de cada página (prerender de TanStack Start: `/`, `/aviso-legal` y
   `/privacidad`) en `.output/public`. No hace falta servidor.

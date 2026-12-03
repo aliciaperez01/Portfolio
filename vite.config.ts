@@ -11,8 +11,8 @@ import { nitro } from "nitro/vite";
 export default defineConfig({
   // 3001: el 3000 lo usa otro proyecto. Si también estuviera ocupado, Vite toma el siguiente libre.
   server: { port: 3001 },
-  // GitHub Pages publica el repo «portfolio» en aliciaperez01.github.io/portfolio/: todo cuelga de esa ruta
-  base: "/portfolio/",
+  // GitHub Pages publica el repo «Portfolio» en aliciaperez01.github.io/Portfolio/ (con mayúscula: Pages distingue): todo cuelga de esa ruta
+  base: "/Portfolio/",
   plugins: [
     tsConfigPaths(),
     tailwindcss(),

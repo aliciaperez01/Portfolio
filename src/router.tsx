@@ -12,7 +12,7 @@ export const getRouter = () => {
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
-    // la web vive en /portfolio/ (base de Vite), no en la raíz
+    // la web vive en /Portfolio/ (base de Vite), no en la raíz
     basepath: import.meta.env.BASE_URL,
   });
 

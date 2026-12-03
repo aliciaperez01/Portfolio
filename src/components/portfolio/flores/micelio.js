@@ -102,8 +102,16 @@ export class Micelio {
     let seed = 11;
     this.groups = ANCHORS.map((a) => ({ a, fils: makeMycelium(seed++, a.src), shown: 0, at: null }));
     this.stale = true; this.K = []; this.kAt = -1e9; this.raf = 0; this.last = performance.now();
+    /* Pantallas táctiles: «franja». El lienzo no va fijo a la pantalla (redibujado en cada scroll, que en móvil
+       siempre llega tarde respecto al scroll del sistema y hacía saltar la red), sino dentro de la página: una franja
+       de 3 pantallas que el navegador desplaza con el texto sin JavaScript. Solo se repinta al crecer el micelio o al
+       recolocar la franja cuando el scroll se acerca a su borde. Sin la perspectiva ligada al scroll (skill
+       «animation-performance»: el movimiento ligado al scroll fuera del hilo principal). */
+    this.band = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    this.bandTop = -1; this.bandH = 0; this.dirty = true;
+    if (this.band) Object.assign(canvas.style, { position: "absolute", inset: "auto", left: "0", top: "0", width: "100%" });
     this.request = () => { if (!this.raf) this.raf = requestAnimationFrame(this.loop); };
-    this.relayout = () => { this.stale = true; this.kAt = -1e9; this.request(); };
+    this.relayout = () => { this.stale = true; this.kAt = -1e9; this.bandTop = -1; this.dirty = true; this.request(); };
     this.loop = this.loop.bind(this);
     addEventListener("scroll", this.request, { passive: true });
     this.onWinResize = widthOnly(this.relayout); addEventListener("resize", this.onWinResize);
@@ -116,8 +124,8 @@ export class Micelio {
     cancelAnimationFrame(this.raf); this.raf = 0;
     removeEventListener("scroll", this.request); removeEventListener("resize", this.onWinResize); removeEventListener("fv-root", this.relayout); this.ro.disconnect();
   }
-  setPaused(p) { this.paused = p; this.request(); }
-  setDark(d) { this.dark = d; this.request(); }
+  setPaused(p) { this.paused = p; this.dirty = true; this.request(); }
+  setDark(d) { this.dark = d; this.dirty = true; this.request(); }
 
   /* posición de cada ancla en coordenadas de página */
   layout() {
@@ -125,7 +133,7 @@ export class Micelio {
     this.stale = false;
     /* alto estable del lienzo (CSS 100lvh): en móvil innerHeight cambia al esconderse la barra del navegador y, con él,
        el tamaño del lienzo y el centro de la perspectiva, así que toda la red saltaba al hacer scroll */
-    this.vh = this.cv.clientHeight || stableVH();
+    this.vh = this.band ? stableVH() : this.cv.clientHeight || stableVH();   // en la franja, el lienzo mide 3 pantallas
     const sy = scrollY, vw = innerWidth;
     const hero = document.querySelector("#inicio");
     this.top = hero ? hero.getBoundingClientRect().bottom + sy : 0;   // el Hero es de la flor: aquí no se dibuja
@@ -229,11 +237,41 @@ export class Micelio {
       if (still) g.shown = goal;
       else if (goal > g.shown) { g.shown = Math.min(goal, g.shown + Math.max(0.002, (goal - g.shown) * Math.min(1, dt * 2.6))); if (g.shown < goal - 0.001) animating = true; else g.shown = goal; }
     }
-    try { this.draw(now, sy, vh); } catch (e) { /* el fondo nunca rompe la página */ }
+    const U = clamp(Math.min(innerWidth * 0.11, Math.min(vh, 1000) * 0.2), 64, 180);
+    if (this.advance(U, sy, vh, still)) this.dirty = true;
+    if (!this.band) { try { this.draw(now, sy, vh, vh); } catch (e) { /* el fondo nunca rompe la página */ } }
+    else {
+      // franja: 3 pantallas (una por encima y dos por debajo), recolocada al acercarse a uno de sus bordes
+      const docH = document.documentElement.scrollHeight, H = Math.min(docH, Math.round(vh * 3));
+      const edge = vh * 0.3, low = this.bandTop, high = this.bandTop + this.bandH;
+      if (this.bandTop < 0 || this.bandH !== H || (sy < low + edge && low > 0) || (sy + vh > high - edge && high < docH)) {
+        this.bandH = H; this.bandTop = Math.round(clamp(sy - vh, 0, Math.max(0, docH - H)));
+        this.cv.style.top = this.bandTop + "px"; this.cv.style.height = H + "px"; this.dirty = true;
+      }
+      if (this.dirty || animating) { this.dirty = false; try { this.draw(now, this.bandTop, this.bandH, vh); } catch (e) { /* el fondo nunca rompe la página */ } }
+    }
     if (animating) this.raf = requestAnimationFrame(this.loop);
   }
 
-  draw(now, sy, vh) {
+  /* avance de los nervios de fondo según la pantalla real (no la franja); devuelve si ha cambiado algo */
+  advance(U, sy, vh, still) {
+    let changed = false;
+    for (const g of this.groups) {
+      if (!g.at || g.shown <= 0) continue;
+      const gy = g.at[1] - sy; if (!g.a.stem && (gy < -12 * U || gy > vh + 5 * U)) continue;
+      for (const f of g.fils) {
+        if (!f.guided) continue;
+        const lim = still ? Infinity : sy + vh * 0.92;
+        let m = f.n; while (m < f.pts.length && g.at[1] + f.pts[m][1] * U <= lim) m++;
+        const n = Math.max(f.n, Math.min(m, Math.floor(f.pts.length * clamp(g.shown / 0.3, 0, 1)) || 2));
+        if (n !== f.n) { f.n = n; changed = true; }
+      }
+    }
+    return changed;
+  }
+
+  /* sy y vh: zona que cubre el lienzo (la pantalla en escritorio; la franja en táctil). viewH: alto real de la pantalla */
+  draw(now, sy, vh, viewH) {
     const cv = this.cv, ctx = this.ctx, vw = innerWidth;
     const dpr = Math.min(1.5, devicePixelRatio || 1);
     const W = Math.round(vw * dpr), H = Math.round(vh * dpr);
@@ -241,8 +279,8 @@ export class Micelio {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const T = this.dark ? THEME.dark : THEME.light;
-    const U = clamp(Math.min(vw * 0.11, Math.min(vh, 1000) * 0.2), 64, 180);
-    const flat = this.reduced, cx = vw / 2, cy = vh / 2;
+    const U = clamp(Math.min(vw * 0.11, Math.min(viewH, 1000) * 0.2), 64, 180);
+    const flat = this.reduced || this.band, cx = vw / 2, cy = vh / 2;
     const proj = (at, p) => {
       const s = DEPTH / (DEPTH - p[2]), ax = at[0] + p[0] * U, ay = at[1] - sy + p[1] * U;
       return flat ? [ax, ay, s] : [cx + (ax - cx) * s, cy + (ay - cy) * s, s];
@@ -341,10 +379,7 @@ export class Micelio {
       for (const f of g.fils) {
         let n;
         if (f.guided) {
-          // nervio de fondo: avanza con el scroll hasta un poco por debajo de la pantalla y no retrocede
-          const lim = still ? Infinity : sy + vh * 0.92;
-          let m = f.n; while (m < f.pts.length && g.at[1] + f.pts[m][1] * U <= lim) m++;
-          f.n = Math.max(f.n, Math.min(m, Math.floor(f.pts.length * clamp(g.shown / 0.3, 0, 1)) || 2)); n = f.n;
+          n = f.n;   // nervio de fondo: su avance con el scroll se calcula en advance()
         } else if (f.twigOf) {
           n = Math.floor(f.pts.length * clamp((f.twigOf.n - f.from) / 25, 0, 1));
         } else {

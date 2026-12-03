@@ -107,12 +107,13 @@ function CopyEmail() {
   };
   return (
     <div className="fv-email">
-      <button type="button" className="fv-email-btn" onClick={copy} aria-label={`Copiar el email ${email}`}>
+      {/* sin aria-label: el nombre accesible es el texto visible («email Copiar»), como pide WCAG 2.5.3 */}
+      <button type="button" className="fv-email-btn" onClick={copy}>
         <span className="fv-email-addr">
           {email}
           <Cuerda />
         </span>
-        <span className={`fv-email-tag${copied ? " is-ok" : ""}`} aria-hidden="true">
+        <span className={`fv-email-tag${copied ? " is-ok" : ""}`}>
           {copied ? "Copiado ✓" : "Copiar"}
         </span>
       </button>
@@ -150,7 +151,7 @@ function Credentials({ list }: { list: boolean }) {
         {CREDENTIALS.map((c) => (
           <li key={c.img}>
             <span className="fv-cred-badge">
-              <img src={c.img} alt="" width={512} height={512} loading="lazy" decoding="async" />
+              <img src={c.img} alt="" width={160} height={160} loading="lazy" decoding="async" />
             </span>
             <span className="fv-cred-txt">
               <span className="fv-cred-name">{list ? c.name : c.short}</span>
@@ -259,7 +260,8 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
                 {/* tarjeta cartel: captura centrada arriba (o el || de ALTERN), texto con el estilo del proyecto */}
                 {p.shot ? (
                   <div className="fv-pshot has-img">
-                    <img src={p.shot.src} alt={p.shot.alt} width={800} height={500} loading="lazy" decoding="async" />
+                    {/* WebP en dos tamaños: 640 px para móvil, 1200 px para escritorio y pantallas de alta densidad */}
+                    <img src={p.shot.src} srcSet={`${p.shot.src.replace("-1200.webp", "-640.webp")} 640w, ${p.shot.src} 1200w`} sizes="(max-width: 767px) 80vw, 600px" alt={p.shot.alt} width={800} height={500} loading="lazy" decoding="async" />
                   </div>
                 ) : (
                   <div className="fv-pshot" aria-hidden="true">

@@ -599,13 +599,13 @@ html:not(.dark) ::-webkit-scrollbar-thumb {
 /* Retrato «iris»: una sola foto sobre una textura holográfica (película iridiscente: arco de arcoíris, vetas
    verticales, grano). La textura se generó a partir de la silueta: junto al contorno es casi el blanco del fondo
    de la foto, así que la foto se funde sin costura; hacia fuera se vuelve iridiscente y, en oscuro, tono iris.
-   Una textura por tema (public/retrato/holo-*.jpg, ~55 KB cada una). */
+   Una textura por tema (public/retrato/holo-*.webp, ~8 KB cada una). */
 .fv-portrait { position: relative; z-index: 1; margin: 0; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; color: var(--foreground);
-  background: #F4F3F8 url(/retrato/holo-claro.jpg) 50% 100% / cover no-repeat; }
-.dark .fv-portrait { background: #252D33 url(/retrato/holo-oscuro.jpg) 50% 100% / cover no-repeat; }
+  background: #F4F3F8 url(/retrato/holo-claro.webp) 50% 100% / cover no-repeat; }
+.dark .fv-portrait { background: #252D33 url(/retrato/holo-oscuro.webp) 50% 100% / cover no-repeat; }
 .fv-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; pointer-events: none;
   filter: saturate(.92) sepia(.05) contrast(1.02);
-  -webkit-mask: url(/retrato/halo-ancho.png) 50% 100% / cover no-repeat; mask: url(/retrato/halo-ancho.png) 50% 100% / cover no-repeat; }
+  -webkit-mask: url(/retrato/halo-ancho.webp) 50% 100% / cover no-repeat; mask: url(/retrato/halo-ancho.webp) 50% 100% / cover no-repeat; }
 /* doble filete de lámina: el exterior iridiscente (como el menú móvil), el interior finísimo */
 .fv-portrait::before, .fv-portrait::after { content: ""; position: absolute; pointer-events: none; z-index: 1; }
 .fv-portrait::before { inset: 0; border-radius: inherit; padding: 1px; opacity: .7;

@@ -150,7 +150,7 @@ export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
               blanco y se va tiñendo de iridiscencia hasta el tono iris, así la foto se funde sin capas extra.
               Marco: doble filete de lámina. */}
           <figure className="fv-portrait fv-reveal fv-from-left">
-            <img className="fv-ph" src={`${import.meta.env.BASE_URL}retrato/alicia.jpg`} alt="Retrato de Alicia Pérez" width={939} height={1214} decoding="async" />
+            <img className="fv-ph" src={`${import.meta.env.BASE_URL}retrato/alicia-939.webp`} srcSet={`${import.meta.env.BASE_URL}retrato/alicia-480.webp 480w, ${import.meta.env.BASE_URL}retrato/alicia-939.webp 939w`} sizes="(max-width: 767px) 75vw, 460px" alt="Retrato de Alicia Pérez" width={939} height={1214} decoding="async" />
           </figure>
           <div className="fv-reveal fv-from-right">
             <h2 id="about-title" className="fv-about-title">¡Hola!</h2>

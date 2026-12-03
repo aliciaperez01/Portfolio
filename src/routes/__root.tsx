@@ -85,7 +85,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Space+Grotesk:wght@400;500&display=swap" },
+      // fuentes sin bloquear el primer pintado: se precargan aquí y el script de RootShell las activa (display=swap)
+      { rel: "preload", as: "style", href: FONTS_CSS },
       { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
       { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, sizes: "any" },
       { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}apple-touch-icon.png` },
@@ -97,6 +98,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const FONTS_CSS = "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Space+Grotesk:wght@400;500&display=swap";
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
@@ -104,6 +107,8 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         {/* modo oscuro por defecto: solo se ve en claro si la persona lo eligió antes con el interruptor */}
         <script dangerouslySetInnerHTML={{ __html: `var d=true;try{d=localStorage.getItem("theme")!=="light"}catch(e){}if(d)document.documentElement.classList.add("dark");else{var m=document.querySelector('meta[name=theme-color]');if(m)m.content="#F1EFE2"}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(FONTS_CSS)};document.head.appendChild(l)` }} />
+        <noscript><link rel="stylesheet" href={FONTS_CSS} /></noscript>
       </head>
       <body>
         {children}

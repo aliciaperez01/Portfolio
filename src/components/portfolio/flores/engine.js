@@ -523,7 +523,11 @@ export class Flower {
       const s = (e - L.delay) * speed - lf.lag * tail; if (s <= 0) continue;
       // las hojas no se enroscan con las espirales: se sueltan y caen cada una a su manera
       const sb = Math.min(s, P.base), beyond = Math.max(0, s - P.base);
-      let [px, py, ang] = this.pointAt(P, sb);
+      let [px, py] = this.pointAt(P, sb);
+      /* dirección promediada a lo largo de ±50 px de la línea: las líneas hacen un pico junto a la flor y, con la
+         dirección de un solo tramo, el desplazamiento lateral de la hoja (off) giraba de golpe y la hoja saltaba */
+      const pa = this.pointAt(P, Math.max(0, sb - 50)), pb = this.pointAt(P, Math.min(P.base, sb + 50));
+      let ang = Math.atan2(pb[1] - pa[1], pb[0] - pa[0]);
       px += Math.cos(ang) * beyond; py += Math.sin(ang) * beyond + beyond * lf.dy + beyond * beyond * lf.fall;
       ang += Math.atan(lf.dy + 2 * beyond * lf.fall) * 0.6;
       const nx = -Math.sin(ang), ny = Math.cos(ang);

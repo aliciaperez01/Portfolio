@@ -165,6 +165,7 @@
     -webkit-font-smoothing: antialiased;
     transition: background-color .4s ease, color .4s ease;
   }
+  a, button, summary, label { -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
   ::selection { background: var(--lima); color: var(--sotobosque); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 2px; }
@@ -279,7 +280,10 @@
   .fv-flower-btn { left: calc(var(--flower-x) - 30%); top: calc(16px + 41.4vw); width: 60%; height: 300px; }
   .fv-htext { position: relative; left: auto; top: auto; bottom: auto; width: auto; margin: 200px var(--name-x) 0; order: 2; }
   .fv-disc { position: relative; right: auto; top: auto; margin: 36px var(--name-x) 0; order: 3; }
-  .fv-about { padding: 110px 0 120px; }
+  .fv-about { padding: 72px 0 80px; }
+  /* móvil: menos aire entre secciones (antes quedaban huecos oscuros de un cuarto de pantalla) */
+  .fv-hero { padding-bottom: 28px; }
+  #trayectoria, #proyectos, #contacto { padding-top: 64px; padding-bottom: 64px; }
   .fv-lede { margin-top: 48px; }
   .fv-par, .fv-from-right.fv-par, .fv-from-left.fv-par { margin: 44px 0 0; max-width: none; }
   .fv-close { margin-top: 80px; }
@@ -302,7 +306,7 @@
 .fv-email-addr { position: relative; display: inline-block; padding-bottom: 12px; font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.2; overflow-wrap: anywhere; }
 .fv-email-tag { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted-foreground); transition: color .25s ease; }
 .fv-email-tag.is-ok { color: var(--cta); }
-.fv-email-btn:hover .fv-email-tag { color: var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .fv-email-btn:hover .fv-email-tag { color: var(--foreground); } }
 .fv-email-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 6px; border-radius: 4px; }
 .fv-c-links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; font-size: 0.875rem; }
 /* subrayado solo bajo el nombre (no bajo la flecha). Hover sutil: el subrayado se aviva un poco y la flecha se desliza 2 px */
@@ -310,8 +314,8 @@
 .fv-c-label { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent);
   transition: text-decoration-color .35s ease; }
 .fv-c-arrow { display: inline-block; transition: transform .35s ease; }
-.fv-c-links a:hover .fv-c-label { text-decoration-color: color-mix(in srgb, var(--foreground) 60%, transparent); }
-.fv-c-links a:hover .fv-c-arrow { transform: translate(2px, -2px); }
+@media (hover: hover) and (pointer: fine) { .fv-c-links a:hover .fv-c-label { text-decoration-color: color-mix(in srgb, var(--foreground) 60%, transparent); } }
+@media (hover: hover) and (pointer: fine) { .fv-c-links a:hover .fv-c-arrow { transform: translate(2px, -2px); } }
 .fv-c-links a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { .fv-c-label, .fv-c-arrow { transition: none; } .fv-c-links a:hover .fv-c-arrow { transform: none; } }
 /* móvil: las setas en su propia línea, posadas sobre la píldora de enviar (sus raíces se esconden tras ella) */
@@ -321,7 +325,10 @@
 /* con setas (móvil y tablet): las setas en su línea y la píldora debajo, siempre juntas */
 .fv-send-row.has-deco { flex-direction: column; align-items: flex-start; }
 /* la mitad de arriba del lienzo de las setas es aire para las esporas: sube sobre el contador sin empujar la píldora */
-.fv-send-row.has-deco .fv-setas { flex: none; width: 150px; margin-top: -60px; margin-bottom: -26px; }
+/* las setas se posan encima de la píldora: el tallo termina en su borde, no por debajo */
+.fv-send-row.has-deco .fv-setas { flex: none; width: 150px; margin-top: -77px; margin-bottom: -9px; }
+/* escritorio: el aviso de campos obligatorios, a unos 2 cm de la píldora de enviar */
+@media (min-width: 1024px) { .fv-req { margin-left: 56px; } }
 .fv-setas-anchor { position: absolute; inset: 0; pointer-events: none; }
 .fv-form { position: relative; z-index: 1; max-width: 560px; }
 .fv-field { margin-top: 28px; }
@@ -333,7 +340,7 @@
   border-radius: 0; transition: border-color .25s ease; }
 /* 16 px como mínimo en los campos: por debajo, iOS amplía la página al tocarlos */
 .fv-field textarea { resize: vertical; min-height: 8.5rem; font-size: 1rem; }
-.fv-field input:hover, .fv-field textarea:hover { border-bottom-color: color-mix(in srgb, var(--foreground) 50%, transparent); }
+@media (hover: hover) and (pointer: fine) { .fv-field input:hover, .fv-field textarea:hover { border-bottom-color: color-mix(in srgb, var(--foreground) 50%, transparent); } }
 .fv-field input:focus-visible, .fv-field textarea:focus-visible { outline: none; border-bottom-color: var(--foreground); box-shadow: 0 1px 0 0 var(--foreground); }
 .fv-field [aria-invalid="true"] { border-bottom-color: var(--destructive); }
 .fv-field-foot { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
@@ -402,6 +409,29 @@
    con un pequeño retardo líquido; la píldora se eleva un poco y el tornasol gira. Al pulsar, se hunde. */
 /* tornasol con colores de la paleta: iris, liquen, lima y rubor (antes lavanda, cian y melocotón, demasiado vivos) */
 :root { --tor-1: #8C96C8; --tor-2: #B8BCA0; --tor-3: #D6DB8C; --tor-4: #C99A97; }
+
+/* ---------- Barra de scroll: sin carril (fondo transparente), solo una píldora de cristal con tornasol,
+   la misma piel que las píldoras. Chrome, Edge y Safari de escritorio; en móvil el sistema usa la suya. ---------- */
+::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent; border-radius: 999px; background-clip: padding-box;
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--tor-1) 55%, transparent), color-mix(in srgb, var(--tor-2) 45%, transparent),
+    color-mix(in srgb, var(--tor-3) 50%, transparent), color-mix(in srgb, var(--tor-4) 55%, transparent));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35), inset 1px 1px 2px rgb(255 255 255 / .4); }
+::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+/* tema claro: sobre papel el cristal necesita más tinta para verse */
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--tor-1) 85%, transparent), color-mix(in srgb, var(--tor-2) 80%, transparent),
+    color-mix(in srgb, var(--tor-3) 85%, transparent), color-mix(in srgb, var(--tor-4) 85%, transparent));
+  box-shadow: inset 0 0 0 1px rgb(30 42 34 / .18), inset 1px 1px 2px rgb(255 255 255 / .6); }
+.dark ::-webkit-scrollbar-thumb { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), inset 1px 1px 2px rgb(255 255 255 / .25); }
+::-webkit-scrollbar-button { display: none; }
+/* Firefox no admite degradados en la barra: color de cristal liso y sin carril */
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tor-1) 60%, transparent) transparent; }
+}
 @property --pill-a { syntax: "<angle>"; inherits: true; initial-value: 200deg; }
 @property --mx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
 @property --my { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
@@ -422,8 +452,8 @@
     radial-gradient(34px 26px at var(--mx) var(--my), rgb(255 255 255 / calc(.55 * var(--pill-glow))), rgb(255 255 255 / 0) 100%),
     radial-gradient(70% 60% at var(--mx) -10%, rgb(255 255 255 / .75), rgb(255 255 255 / 0) 70%),
     radial-gradient(60% 50% at calc(100% - var(--mx)) 115%, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 70%); }
-.fv-pill:hover { --pill-a: 340deg; --pill-glow: 1; transform: translateY(-2px) scale(1.03);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45), 0 18px 34px -14px rgb(20 30 24 / .55); }
+@media (hover: hover) and (pointer: fine) { .fv-pill:hover { --pill-a: 340deg; --pill-glow: 1; transform: translateY(-2px) scale(1.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45), 0 18px 34px -14px rgb(20 30 24 / .55); } }
 .fv-pill:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
 .fv-pill:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 /* principal: su color, translúcido, con el tornasol fundido por dentro (luz suave) */
@@ -491,12 +521,12 @@
 .dark .fv-fl-b .fv-daisy-head { transform: rotate(92deg); transition: transform 1.15s cubic-bezier(.3, 1.45, .45, 1) .62s; }
 
 /* al pasar el ratón: de día las flores se mecen; de noche las cabezas dormidas se balancean un poco */
-.fv-theme:hover .fv-fl-a { transform: rotate(-7deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); }
-.fv-theme:hover .fv-fl-b { transform: rotate(8deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1) .05s; }
-.dark .fv-theme:hover .fv-fl-a { transform: rotate(-62deg); }
-.dark .fv-theme:hover .fv-fl-b { transform: rotate(56deg); }
-.dark .fv-theme:hover .fv-fl-a .fv-daisy-head { transform: rotate(-80deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); }
-.dark .fv-theme:hover .fv-fl-b .fv-daisy-head { transform: rotate(76deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1); }
+@media (hover: hover) and (pointer: fine) { .fv-theme:hover .fv-fl-a { transform: rotate(-7deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); } }
+@media (hover: hover) and (pointer: fine) { .fv-theme:hover .fv-fl-b { transform: rotate(8deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1) .05s; } }
+@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-a { transform: rotate(-62deg); } }
+@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-b { transform: rotate(56deg); } }
+@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-a .fv-daisy-head { transform: rotate(-80deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); } }
+@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-b .fv-daisy-head { transform: rotate(76deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1); } }
 @media (prefers-reduced-motion: reduce) {
   .fv-sun, .fv-moon, .fv-daisy, .fv-daisy-neck, .fv-daisy-head, .fv-daisy-petals, .fv-daisy-eye,
   .dark .fv-sun, .dark .fv-moon, .dark .fv-daisy, .dark .fv-daisy-neck, .dark .fv-daisy-head, .dark .fv-daisy-petals, .dark .fv-daisy-eye { transition: none !important; } }
@@ -512,14 +542,14 @@
 .fv-foot-legal { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
 .fv-foot a { display: inline-flex; align-items: center; min-height: 32px; text-underline-offset: 3px; }
 .fv-foot-legal a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
-.fv-foot-legal a:hover { color: var(--foreground); text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .fv-foot-legal a:hover { color: var(--foreground); text-decoration-color: currentColor; } }
 .fv-foot a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 3px; }
 @media (max-width: 760px) { .fv-foot { flex-direction: column; align-items: flex-start; } }
 
 /* ---------- Páginas legales: lámina de texto sobria ---------- */
 .fv-legal-top { border-bottom: 1px solid var(--color-border); }
 .fv-legal-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; color: var(--muted-foreground); }
-.fv-legal-back:hover { color: var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .fv-legal-back:hover { color: var(--foreground); } }
 .fv-legal h1 { margin: 14px 0 0; font-size: clamp(2.5rem, 6vw, 3.75rem); line-height: 1.05; }
 .fv-legal-date { margin: 14px 0 0; font-size: 0.8125rem; color: var(--muted-foreground); }
 .fv-legal-lede { margin-top: 40px; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.5; }
@@ -544,7 +574,7 @@
 .fv-cred-txt time { font-size: 0.75rem; color: var(--muted-foreground); }
 .fv-cred-txt a { align-self: flex-start; display: inline-flex; align-items: center; min-height: 32px; font-size: 0.75rem;
   text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--foreground) 35%, transparent); }
-.fv-cred-txt a:hover { text-decoration-color: var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .fv-cred-txt a:hover { text-decoration-color: var(--foreground); } }
 .fv-cred-txt a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 3px; }
 /* escritorio y tablet: tira de tres insignias en un anillo fino (doble aro, como una órbita) */
 .fv-creds-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 420px; }
@@ -601,6 +631,12 @@
 .fv-pcard.is-right .fv-pshot { order: 2; }
 .fv-pshot.has-img { background: none; overflow: hidden; }
 .fv-pshot.has-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }   /* centrada */
+/* Portfolio y Overlook: captura desplazada a la derecha para que no se corte su borde izquierdo; el hueco que
+   queda se funde con el color de la tarjeta */
+.fv-pcard.t-portfolio .fv-pshot.has-img, .fv-pcard.t-overlook .fv-pshot.has-img { background: var(--p-bg); }
+.fv-pcard.t-portfolio .fv-pshot.has-img img, .fv-pcard.t-overlook .fv-pshot.has-img img { object-fit: contain; object-position: 100% 50%; }
+.fv-pcard.t-portfolio .fv-pshot.has-img::before, .fv-pcard.t-overlook .fv-pshot.has-img::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--p-bg), transparent 14%, transparent 86%, var(--p-bg)); }
 .fv-pshot { min-height: 280px; display: grid; place-items: center; color: var(--muted-foreground);
   background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--foreground) 6%, transparent) 14px 15px); }
 .fv-pbody { padding: clamp(24px, 3vw, 40px); }
@@ -729,7 +765,11 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
   .fv-flor ellipse { fill: var(--crema); stroke: var(--oliva); stroke-width: .6; } .fv-flor circle { fill: var(--polen); }
   .dark .fv-rama path { stroke: var(--lima); } .dark .fv-hoja { fill: var(--lima); } .dark .fv-capullo, .dark .fv-flor ellipse { stroke: var(--lima); } .dark .fv-flor circle { fill: var(--polen-claro); }
   .fv-progress span { position: absolute; right: 16px; top: 14px; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; letter-spacing: .18em;
-    text-transform: uppercase; color: var(--muted-foreground); background: color-mix(in srgb, var(--background) 85%, transparent); }
+    text-transform: uppercase; color: var(--muted-foreground); background: color-mix(in srgb, var(--background) 92%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  /* bajo la cabecera, una franja que se desvanece: el texto que sube no se mezcla con la rama ni con la etiqueta */
+  .fv-progress::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 34px; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 92%, transparent) 40%, transparent); }
   /* zonas táctiles de al menos 44 px en los enlaces de texto */
   .fv-pcard a, #contacto ul a, header a[href="#inicio"] { min-height: 44px; display: inline-flex; align-items: center; }
   /* el pie no queda tapado por la barra */
@@ -746,6 +786,9 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
 .fv-pcard.t-loopstock{ --p-bg: #16202a; --p-ink: #e8f1ee; --p-muted: #b9c8c2; --p-accent: #2fb38a;
   --p-title: var(--font-sans, system-ui), sans-serif; --p-title-tt: uppercase; --p-title-ls: 0.12em; --p-tag-r: 4px; }
 .fv-pcard.t-overlook{ --p-bg: #121A17; --p-ink: #EDEFEA; --p-muted: #b8bca0; --p-accent: #E0A548; }
+.fv-pcard.t-flow{ --p-bg: #1B2225; --p-ink: #F4FAFF; --p-muted: #DEE7E7; --p-accent: #B7ADCF; }   /* paleta de Flow en modo oscuro */
+.fv-flow-mark { font-family: var(--font-sans, inherit); font-weight: 300; font-size: clamp(56px, 7vw, 96px); letter-spacing: 0.18em; color: #B7ADCF; opacity: .9; }
+.fv-pcard.t-flow .fv-pshot { background: radial-gradient(90% 80% at 30% 20%, color-mix(in srgb, #B7ADCF 18%, transparent), transparent 70%), #1B2225; }
 .fv-pcard.t-altern{ --p-bg: #0E1411; --p-accent: var(--lima); }   /* conserva su grano (background-image de .is-dev) */
 .fv-pcard[class*="t-"] .fv-pbody { display: flex; flex-direction: column; }
 .fv-pmeta { margin: 0; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--p-muted); }
@@ -810,7 +853,8 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: .75; transition: opacity .3s ease; }
-.fv-pcard[class*="t-"]:hover::before, .fv-pcard[class*="t-"]:focus-within::before { opacity: 1; }
+.fv-pcard[class*="t-"]:focus-within::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .fv-pcard[class*="t-"]:hover::before { opacity: 1; } }
 /* radios: Overlook 16 (su Radio.l), Loopstock 8 (paneles de su dashboard), FrameWave 12 (editorial), ALTERN 2 (pixel art) */
 .fv-pcard.t-framewave { --p-radius: 12px; }
 .fv-pcard.t-loopstock { --p-radius: 8px; }

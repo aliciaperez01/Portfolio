@@ -5,7 +5,7 @@
    hasta la sección siguiente, desde el tallo de la flor del Hero hasta la raíz del lirio.
    Junto a un texto no se corta: retrocede (más fino, más tenue, más frío) y sigue por detrás.
    Crece con el scroll y luego queda quieto. Canvas 2D, sin dependencias. Solo en el navegador. */
-import { readPaused } from "./motion";
+import { readPaused, stableVH, widthOnly } from "./motion";
 
 function rng(seed) { let s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -106,7 +106,7 @@ export class Micelio {
     this.relayout = () => { this.stale = true; this.kAt = -1e9; this.request(); };
     this.loop = this.loop.bind(this);
     addEventListener("scroll", this.request, { passive: true });
-    addEventListener("resize", this.relayout);
+    this.onWinResize = widthOnly(this.relayout); addEventListener("resize", this.onWinResize);
     addEventListener("fv-root", this.relayout);
     this.ro = new ResizeObserver(this.relayout); this.ro.observe(document.body);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(this.relayout);
@@ -114,7 +114,7 @@ export class Micelio {
   }
   destroy() {
     cancelAnimationFrame(this.raf); this.raf = 0;
-    removeEventListener("scroll", this.request); removeEventListener("resize", this.relayout); removeEventListener("fv-root", this.relayout); this.ro.disconnect();
+    removeEventListener("scroll", this.request); removeEventListener("resize", this.onWinResize); removeEventListener("fv-root", this.relayout); this.ro.disconnect();
   }
   setPaused(p) { this.paused = p; this.request(); }
   setDark(d) { this.dark = d; this.request(); }
@@ -145,7 +145,7 @@ export class Micelio {
         const fa = document.querySelector(".fv-anchor"), hero = document.querySelector("#inicio");
         const hand = fa && fa._handoff;
         if (!hand || !hand.length || !hero) continue;
-        const hr = hero.getBoundingClientRect(), vh = innerHeight;
+        const hr = hero.getBoundingClientRect(), vh = stableVH();
         const U = clamp(Math.min(vw * 0.11, Math.min(vh, 1000) * 0.2), 64, 180);
         g.at = [hr.left, hr.top + sy];
         // el orden de las secciones cambia en móvil (Proyectos primero): entra en la clave para rehacer los nervios de fondo
@@ -182,7 +182,8 @@ export class Micelio {
             fils.push(...makeConnector(6, p0, [W(0.12, 0, 0.7, -1.9), W(0.92, 1, 0.35, -2.0), W(0.12, 2, 0.4, -1.9), W(0.88, 2, 0.8, -2.0), W(0.18, 3, 0.5, -1.9)]));
           }
           for (const f of fils) f.free = true;   // nace en el relevo, dentro del Hero: fundido leve (join)
-          g.fils = fils; g.key = key; g.shown = Math.min(g.shown, 0.02);
+          // se conserva lo ya crecido: si la página cambia de alto (imágenes, acordeones), la red se rehace sin volver a empezar
+          g.fils = fils; g.key = key;
           g.light = [[h[0] / U + 2.4, h[1] / U + 2.6, -3.0, 2.2, [140, 150, 200]]];   // luz difusa bajo el tallo
         }
         continue;

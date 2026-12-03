@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Flower, Lirio } from "./flores/engine";
 import { Micelio } from "./flores/micelio";
-import { subscribePaused, subscribeTheme } from "./flores/motion";
+import { stableVH, subscribePaused, subscribeTheme } from "./flores/motion";
 import { subscribeContact } from "./flores/contacto";
 import { INTERESTS, TOTAL } from "./content";
 
@@ -158,7 +158,7 @@ export function Hello({ n = 1 }: { n?: number; mobile?: boolean }) {
             <p className="fv-par">
               Lo que me atrae es <span className="fv-k">lo visual</span>: el diseño y crear algo desde cero, desde la
               primera idea hasta que funciona. He terminado el bootcamp de Desarrollo Web Full Stack con IA de The Bridge,
-              y en la tecnología encontré un espacio donde <span className="fv-k">conectar la lógica con la creatividad</span>.
+              ahora estoy estudiando un curso de Big Data con EXES, y en la tecnología encontré un espacio donde <span className="fv-k">conectar la lógica con la creatividad</span>.
             </p>
             <p className="fv-par">
               Mi experiencia escuchando a clientes y resolviendo sus incidencias es la que quiero llevar a cada proyecto:
@@ -206,7 +206,7 @@ export function ContactLily({ shape = "arch", endSelector, setas = true }: { sha
     let start = 0, end = 1, active = false;
     const update = () => lirio.setProgress((scrollY - start) / (end - start));
     const measure = () => {
-      const sy = scrollY, vh = innerHeight, r = anchor.getBoundingClientRect();
+      const sy = scrollY, vh = stableVH(), r = anchor.getBoundingClientRect();
       start = r.top + sy + r.height * (shape === "tall" ? 0.08 : 0.15) - vh * 0.85;
       const endEl = endSelector ? document.querySelector(endSelector) : null;
       end = endEl ? endEl.getBoundingClientRect().top + sy - vh * 0.85 : r.bottom + sy - vh * 0.45;

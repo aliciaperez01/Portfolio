@@ -3,7 +3,7 @@
    - Lirio: lirio de los valles de «Sobre mí», integrado con el texto.
    Portado tal cual del prototipo aprobado (fase 2e y 2f). Solo se instancia en el navegador (useEffect).
    JavaScript a propósito (tipos en engine.d.ts): es código numérico de dibujo y así coincide línea a línea con el prototipo. */
-import { readPaused } from "./motion";
+import { readPaused, stableVH, widthOnly } from "./motion";
 
 /* Prototipo «Flor viva» — Hero (flor + viento) y Sobre mí (lirio de los valles).
    Sin dependencias: canvas 2D. */
@@ -319,7 +319,7 @@ export class Flower {
     this.onScroll = () => { this.scrollAt = performance.now(); };
     addEventListener('scroll', this.onScroll, { passive: true });
     addEventListener('pointermove', this.onMove, { passive: true });
-    addEventListener('resize', this.onResize);
+    this.onWinResize = widthOnly(this.onResize); addEventListener('resize', this.onWinResize);
     document.addEventListener('visibilitychange', this.onVis);
     this.io = new IntersectionObserver((es) => { this.visible = es[0].isIntersecting; this.sync(); });
     this.io.observe(hero);
@@ -385,7 +385,7 @@ export class Flower {
   sync() { if (this.running() && !this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   destroy() {
     this.dead = true; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
-    removeEventListener('pointermove', this.onMove); removeEventListener('resize', this.onResize); removeEventListener('scroll', this.onScroll);
+    removeEventListener('pointermove', this.onMove); removeEventListener('resize', this.onWinResize); removeEventListener('scroll', this.onScroll);
     document.removeEventListener('visibilitychange', this.onVis); this.io.disconnect(); this.ro.disconnect();
   }
   geo() {
@@ -556,7 +556,7 @@ export class Flower {
     const ctx = this.ctx, F = this.fctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); F.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, vw, vh); F.clearRect(0, 0, vw, vh);
-    const U = clamp(Math.min(vw * 0.11, Math.min(innerHeight, 1000) * 0.2), 64, 180);
+    const U = clamp(Math.min(vw * 0.11, Math.min(stableVH(), 1000) * 0.2), 64, 180);   // alto estable: la barra del navegador en móvil no cambia la flor
     /* SU: píxeles por unidad de la flor (fijo, de --flower-size). S: solo para la perspectiva, la misma que en
        escritorio en todos los tamaños (si dependiera de SU, en móvil la flor se deformaría). */
     const FS = G.scale, SU = G.size * FS, S = 1.33, t = this.ts, dark = this.dark, fl = this.fl;   // FS: escala del modelo
@@ -836,7 +836,7 @@ export class Lirio {
     this.onEnter = () => { this.hover = true; }; this.onLeave = () => { this.hover = false; };
     if (hoverEl) { hoverEl.addEventListener('pointerenter', this.onEnter); hoverEl.addEventListener('pointerleave', this.onLeave); }
     this.onResize = () => this.redraw(); this.onVis = () => this.sync();
-    addEventListener('resize', this.onResize);
+    this.onWinResize = widthOnly(this.onResize); addEventListener('resize', this.onWinResize);
     document.addEventListener('visibilitychange', this.onVis);
     this.io = new IntersectionObserver((es) => {
       this.visible = es[0].isIntersecting;
@@ -850,7 +850,7 @@ export class Lirio {
   destroy() {
     this.dead = true; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0;
     if (this.hoverEl) { this.hoverEl.removeEventListener('pointerenter', this.onEnter); this.hoverEl.removeEventListener('pointerleave', this.onLeave); }
-    removeEventListener('resize', this.onResize); document.removeEventListener('visibilitychange', this.onVis); this.io.disconnect();
+    removeEventListener('resize', this.onWinResize); document.removeEventListener('visibilitychange', this.onVis); this.io.disconnect();
   }
   sync() { if (this.running() && !this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   setPaused(p) { this.paused = p; if (p && this.breezeT0 === null) this.breezeT0 = -99; this.sync(); this.redraw(); }

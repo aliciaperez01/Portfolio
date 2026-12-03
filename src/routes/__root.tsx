@@ -68,7 +68,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#141C17" },
       { title: "Alicia Pérez — Portfolio" },
       { name: "description", content: "Portfolio de Alicia Pérez. Desarrollo web y creatividad digital." },
       { name: "author", content: "Alicia Pérez" },
@@ -102,7 +103,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {/* modo oscuro por defecto: solo se ve en claro si la persona lo eligió antes con el interruptor */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")!=="light")document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `var d=true;try{d=localStorage.getItem("theme")!=="light"}catch(e){}if(d)document.documentElement.classList.add("dark");else{var m=document.querySelector('meta[name=theme-color]');if(m)m.content="#F1EFE2"}` }} />
       </head>
       <body>
         {children}

@@ -170,7 +170,7 @@ export function ContactForm({ deco }: { deco?: ReactNode } = {}) {
           Enviar mensaje <span aria-hidden="true">→</span>
         </button>
         {deco}
-        <p className="text-xs text-muted-foreground">
+        <p className="fv-req text-xs text-muted-foreground">
           <span aria-hidden="true">*</span> Todos los campos son obligatorios.
         </p>
       </div>

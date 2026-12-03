@@ -33,6 +33,31 @@ export function subscribePaused(fn: Listener): () => void {
   };
 }
 
+/* En móvil, la barra de Safari (y de otros navegadores) aparece y desaparece al hacer scroll: cambia el alto de
+   la ventana y lanza «resize». Si los lienzos y las medidas se rehicieran con cada uno, la flor cambiaría de tamaño,
+   el micelio volvería a crecer y la página daría saltos. En pantallas táctiles solo cuenta el cambio de ancho
+   (girar el móvil); en escritorio, cualquier cambio. */
+const touch = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+let vhW = -1, vhH = 0;
+
+/** Alto de la ventana que no cambia con la barra del navegador en móvil (sí al girar el móvil). */
+export function stableVH(): number {
+  if (typeof window === "undefined") return 800;
+  if (!touch() || window.innerWidth !== vhW || !vhH) { vhW = window.innerWidth; vhH = window.innerHeight; }
+  return vhH;
+}
+
+/** Envuelve un manejador de «resize» para que en móvil solo actúe al cambiar el ancho.
+    Los «resize» lanzados por el propio código (dispatchEvent) siempre pasan. */
+export function widthOnly(fn: () => void): (e?: Event) => void {
+  let w = typeof window !== "undefined" ? window.innerWidth : 0;
+  return (e?: Event) => {
+    if (e && e.isTrusted && touch() && window.innerWidth === w) return;
+    w = window.innerWidth;
+    fn();
+  };
+}
+
 /** Avisa cuando cambia el tema (la clase .dark del <html>), para que los lienzos cambien de paleta. */
 export function subscribeTheme(fn: (dark: boolean) => void): () => void {
   const root = document.documentElement;

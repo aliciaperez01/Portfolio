@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { readPaused, subscribePaused } from "./flores/motion";
+import { readPaused, subscribePaused, widthOnly } from "./flores/motion";
 import { ContactForm } from "./ContactForm";
 import { Cuerda } from "./Cuerda";
 import { FlechaRizo } from "./FlechaRizo";
@@ -46,16 +46,24 @@ export function MobileBar() {
   useEffect(() => {
     const hero = document.getElementById("inicio"), contact = document.getElementById("contacto");
     if (!hero || !contact) return;
-    let inHero = true, inContact = false;
+    /* se esconde al bajar (para leer sin que tape el texto) y vuelve al subir, como la barra del navegador */
+    let inHero = true, inContact = false, down = false, lastY = scrollY;
+    const apply = () => setShow(!inHero && !inContact && !down);
     const io = new IntersectionObserver((es) => {
       for (const e of es) {
         if (e.target === hero) inHero = e.isIntersecting;
         else inContact = e.isIntersecting;
       }
-      setShow(!inHero && !inContact);
+      apply();
     }, { threshold: 0, rootMargin: "0px 0px -35% 0px" });
     io.observe(hero); io.observe(contact);
-    return () => io.disconnect();
+    const onScroll = () => {
+      const y = scrollY, d = y - lastY;
+      if (Math.abs(d) < 12) return;   // ignora el rebote y los pequeños ajustes
+      down = d > 0; lastY = y; apply();
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => { io.disconnect(); removeEventListener("scroll", onScroll); };
   }, []);
   return (
     <nav aria-label="Accesos rápidos" className={`fv-mbar${show ? " is-on" : ""}`} aria-hidden={!show} inert={!show}>
@@ -218,8 +226,9 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
       if (h > 0) ol.style.setProperty("--card-h", `${h}px`);
     };
     measure();
-    addEventListener("resize", measure);
-    return () => removeEventListener("resize", measure);
+    const onResize = widthOnly(measure);   // en móvil, solo al girar: la barra del navegador no remide las tarjetas
+    addEventListener("resize", onResize);
+    return () => removeEventListener("resize", onResize);
   }, [mobile, openP]);
   const step = () => { const el = carRef.current, c = el?.children[0] as HTMLElement | undefined; return c ? c.offsetWidth + 16 : 1; };
   const onCarScroll = () => { const el = carRef.current; if (el) setIdx(Math.min(PROJECTS.length - 1, Math.round(el.scrollLeft / step()))); };
@@ -241,8 +250,9 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
         <ol id="lista-proyectos" ref={carRef} onScroll={mobile ? onCarScroll : undefined} className={mobile ? "fv-projects fv-car" : "fv-projects"} tabIndex={mobile ? 0 : undefined} aria-label={mobile ? "Proyectos, desliza en horizontal" : undefined}>
           {PROJECTS.map((p, i) => {
             const right = i % 2 === 0; // el primero en la parte opuesta al título
-            const dev = p.status === "En desarrollo"; // ALTERN//LIFE: tarjeta de noche con grano y su símbolo
-            const cls = `fv-pcard t-${p.theme}${dev ? " is-dev" : ""}`;
+            const dev = p.status === "En desarrollo"; // chip «En desarrollo» con cursor (Flow y ALTERN//LIFE)
+            const alt = p.theme === "altern"; // ALTERN//LIFE: tarjeta de noche con grano y su símbolo
+            const cls = `fv-pcard t-${p.theme}${alt ? " is-dev" : ""}`;
             const more = !!p.role;   // «Leer más» solo si hay algo más que contar (Mi papel); si no, todo a la vista
             return (
               <li key={p.name} className={mobile ? cls : `${cls} fv-reveal ${right ? "fv-from-right is-right" : "fv-from-left"}`}>
@@ -253,7 +263,7 @@ export function Projects({ n = 3, mobile = false }: { n?: number; mobile?: boole
                   </div>
                 ) : (
                   <div className="fv-pshot" aria-hidden="true">
-                    {dev ? <span className="fv-alt-mark">||</span> : <span className="eyebrow">Captura próximamente</span>}
+                    {alt ? <span className="fv-alt-mark">||</span> : p.theme === "flow" ? <span className="fv-flow-mark">FLOW</span> : <span className="eyebrow">Captura próximamente</span>}
                   </div>
                 )}
                 <div className="fv-pbody">

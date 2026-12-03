@@ -75,6 +75,7 @@ function applyTheme(next: boolean, from: HTMLElement | null) {
   const root = document.documentElement;
   const set = () => {
     root.classList.toggle("dark", next);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#141C17" : "#F1EFE2");
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
   };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -41,6 +41,12 @@ export const EXPERIENCE: Entry[] = [
 
 export const EDUCATION: Entry[] = [
   {
+    when: "2026 · En curso",
+    title: "Curso de Big Data",
+    place: "EXES",
+    text: "Tratamiento y análisis de grandes volúmenes de datos.",
+  },
+  {
     when: "21 sep – 30 nov 2026",
     title: "Desarrollo Web Full Stack con IA",
     place: "The Bridge · Sevilla",
@@ -101,7 +107,7 @@ export type Project = {
   /** Captura del proyecto (en public/proyectos); sin ella, la tarjeta muestra «Captura próximamente». */
   shot?: { src: string; alt: string };
   /** Estilo de la tarjeta, tomado del diseño de cada proyecto (colores y tipografía de su web). */
-  theme: "framewave" | "portfolio" | "loopstock" | "overlook" | "altern";
+  theme: "framewave" | "portfolio" | "loopstock" | "overlook" | "flow" | "altern";
 };
 
 export const PROJECTS: Project[] = [
@@ -114,6 +120,7 @@ export const PROJECTS: Project[] = [
       "Explorador cinematográfico sobre la API de TMDB, con mapas, gráficas e identidad visual editorial.",
     tags: ["JavaScript", "API TMDB", "Leaflet", "Chart.js"],
     href: "https://aliciaperez01.github.io/FRAMEWAVE",
+    repo: "https://github.com/aliciaperez01/FRAMEWAVE",
     shot: { src: "/proyectos/framewave-portada-v3.jpg", alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
   },
   {
@@ -140,6 +147,7 @@ export const PROJECTS: Project[] = [
     role: "Módulo de productos: modelo y CRUD en la API, control y movimientos de stock, paginación del catálogo, dashboard y su documentación en Swagger.",
     tags: ["Node.js", "Express", "MongoDB", "JavaScript", "Swagger"],
     href: "https://loopstock-school.onrender.com/pages/login.html",
+    repo: "https://github.com/aliciaperez01/LOOPSTOCK",
     shot: { src: "/proyectos/loopstock-panel-v3.jpg", alt: "Loopstock en modo oscuro: centro de control con productos, unidades en stock, stock bajo, valor del inventario y alertas" },
   },
   {
@@ -156,6 +164,17 @@ export const PROJECTS: Project[] = [
     shot: { src: "/proyectos/overlook-portada-v3.jpg", alt: "Overlook en modo oscuro: portada «Un mirador sobre la ciudad» con la fachada del hotel y sus ventanas encendidas" },
   },
   {
+    // repositorio privado: sin enlace a código ni web todavía
+    name: "Flow",
+    theme: "flow",
+    kind: "Personal · SaaS de servicios técnicos",
+    status: "En desarrollo",
+    summary:
+      "Plataforma para gestionar servicios técnicos de campo: clientes, técnicos, órdenes de trabajo y su historial, con una vista para administración y otra para el técnico.",
+    role: "Proyecto propio de principio a fin: especificación, base de datos con seguridad por filas, autenticación por roles, identidad visual con modo oscuro, tests y flujo de trabajo con Issues, ramas, pull requests e integración continua.",
+    tags: ["Next.js", "TypeScript", "Supabase", "Tailwind", "Vitest", "Playwright"],
+  },
+  {
     name: "ALTERN//LIFE",
     theme: "altern",
     kind: "Proyecto creativo · Videojuego narrativo",
@@ -167,6 +186,6 @@ export const PROJECTS: Project[] = [
 
 export const CONTACT_LINKS: { label: string; href?: string; value?: string }[] = [
   { label: "Email", href: "mailto:perezpecialicia@gmail.com", value: "perezpecialicia@gmail.com" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/alicia-p%C3%A9rez-peci-49675a452/", value: "linkedin.com/in/alicia-pérez-peci" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/aliciaperezpeci/", value: "linkedin.com/in/aliciaperezpeci" },
   { label: "GitHub", href: "https://github.com/aliciaperez01", value: "github.com/aliciaperez01" },
 ];

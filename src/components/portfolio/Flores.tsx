@@ -7,6 +7,22 @@ import { INTERESTS, TOTAL } from "./content";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** Crea un motor de dibujo cuando el navegador ya ha pintado la página y está libre (requestIdleCallback,
+    como mucho 1 s de espera; en Safari, que no lo tiene, 200 ms). Así el nombre del Hero se pinta antes de
+    que la flor, el micelio o el lirio construyan sus formas. Con `near`, además espera a que ese elemento esté
+    a menos de una pantalla de distancia. Devuelve la limpieza para el useEffect. */
+function cuandoLibre(crear: () => () => void, near?: Element): () => void {
+  let limpiar: (() => void) | null = null, idle = 0, io: IntersectionObserver | null = null, vivo = true;
+  const ric = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
+  const cic = window.cancelIdleCallback ?? window.clearTimeout;
+  const lanzar = () => { idle = ric(() => { if (vivo) limpiar = crear(); }, { timeout: 1000 }); };
+  if (near) {
+    io = new IntersectionObserver((es) => { if (es[0]!.isIntersecting) { io!.disconnect(); io = null; lanzar(); } }, { rootMargin: "100% 0px" });
+    io.observe(near);
+  } else lanzar();
+  return () => { vivo = false; io?.disconnect(); cic(idle); limpiar?.(); };
+}
+
 /* ------------------------------------------------------------------
    Inicio — nombre centrado con la flor viva detrás (los pistilos pasan por delante),
    viento de letras y hojas con la frase «everything is possible».
@@ -28,17 +44,23 @@ export function Hero() {
     const anchor = anchorRef.current;
     const text = textRef.current;
     if (!hero || !back || !front || !anchor || !text) return;
-    const fx = new Flower(hero, back, front, anchor, idxRef.current ? [text, idxRef.current] : [text]);   // el viento y el tallo esquivan botones y áreas
-    fx.phraseAt = idxRef.current;
-    fxRef.current = fx;
-    const offPaused = subscribePaused((p) => fx.setPaused(p));
-    const offTheme = subscribeTheme((d) => fx.setDark(d));
-    return () => {
-      offPaused();
-      offTheme();
-      fx.destroy();
-      fxRef.current = null;
-    };
+    return cuandoLibre(() => {
+      const fx = new Flower(hero, back, front, anchor, idxRef.current ? [text, idxRef.current] : [text]);   // el viento y el tallo esquivan botones y áreas
+      fx.phraseAt = idxRef.current;
+      fxRef.current = fx;
+      // enciende la flor unos fotogramas después: el tallo se ajusta en sus primeros dibujos y así no se ve ese desplazamiento
+      let frames = 0, raf = requestAnimationFrame(function tick() { raf = ++frames < 6 ? requestAnimationFrame(tick) : 0; if (!raf) hero.classList.add("is-live"); });
+      const offPaused = subscribePaused((p) => fx.setPaused(p));
+      const offTheme = subscribeTheme((d) => fx.setDark(d));
+      return () => {
+        offPaused();
+        offTheme();
+        cancelAnimationFrame(raf);
+        fx.destroy();
+        fxRef.current = null;
+        hero.classList.remove("is-live");
+      };
+    });
   }, []);
 
   const hover = (h: boolean) => () => fxRef.current?.setHover(h);
@@ -197,38 +219,41 @@ export function ContactLily({ shape = "arch", endSelector, setas = true }: { sha
     const cv = cvRef.current;
     const anchor = anchorRef.current;
     if (!box || !cv || !anchor) return;
-    const lirio = new Lirio(box, cv, anchor, box, shape, { progress: true, setas });
-    const offPaused = subscribePaused((p) => lirio.setPaused(p));
-    const offTheme = subscribeTheme((d) => lirio.setDark(d));
-    const offContact = subscribeContact((s) => (s === "typing" ? lirio.nudge() : lirio.release(s === "sent" ? "full" : "puff")));
+    // se crea al acercarse a Contacto (una pantalla antes), con el navegador libre
+    return cuandoLibre(() => {
+      const lirio = new Lirio(box, cv, anchor, box, shape, { progress: true, setas });
+      const offPaused = subscribePaused((p) => lirio.setPaused(p));
+      const offTheme = subscribeTheme((d) => lirio.setDark(d));
+      const offContact = subscribeContact((s) => (s === "typing" ? lirio.nudge() : lirio.release(s === "sent" ? "full" : "puff")));
 
-    // progreso de la apertura: posiciones medidas al cambiar el tamaño; con el scroll solo se lee scrollY
-    let start = 0, end = 1, active = false;
-    const update = () => lirio.setProgress((scrollY - start) / (end - start));
-    const measure = () => {
-      const sy = scrollY, vh = stableVH(), r = anchor.getBoundingClientRect();
-      start = r.top + sy + r.height * (shape === "tall" ? 0.08 : 0.15) - vh * 0.85;
-      const endEl = endSelector ? document.querySelector(endSelector) : null;
-      end = endEl ? endEl.getBoundingClientRect().top + sy - vh * 0.85 : r.bottom + sy - vh * 0.45;
-      if (end < start + 80) end = start + 80;
-      update();
-    };
-    const onScroll = () => { if (active) update(); };
-    const io = new IntersectionObserver((es) => { active = es[0]!.isIntersecting; if (active) update(); });
-    io.observe(box);
-    const ro = new ResizeObserver(measure);
-    ro.observe(document.body);
-    addEventListener("scroll", onScroll, { passive: true });
-    measure();
-    return () => {
-      offPaused();
-      offTheme();
-      offContact();
-      io.disconnect();
-      ro.disconnect();
-      removeEventListener("scroll", onScroll);
-      lirio.destroy();
-    };
+      // progreso de la apertura: posiciones medidas al cambiar el tamaño; con el scroll solo se lee scrollY
+      let start = 0, end = 1, active = false;
+      const update = () => lirio.setProgress((scrollY - start) / (end - start));
+      const measure = () => {
+        const sy = scrollY, vh = stableVH(), r = anchor.getBoundingClientRect();
+        start = r.top + sy + r.height * (shape === "tall" ? 0.08 : 0.15) - vh * 0.85;
+        const endEl = endSelector ? document.querySelector(endSelector) : null;
+        end = endEl ? endEl.getBoundingClientRect().top + sy - vh * 0.85 : r.bottom + sy - vh * 0.45;
+        if (end < start + 80) end = start + 80;
+        update();
+      };
+      const onScroll = () => { if (active) update(); };
+      const io = new IntersectionObserver((es) => { active = es[0]!.isIntersecting; if (active) update(); });
+      io.observe(box);
+      const ro = new ResizeObserver(measure);
+      ro.observe(document.body);
+      addEventListener("scroll", onScroll, { passive: true });
+      measure();
+      return () => {
+        offPaused();
+        offTheme();
+        offContact();
+        io.disconnect();
+        ro.disconnect();
+        removeEventListener("scroll", onScroll);
+        lirio.destroy();
+      };
+    }, box);
   }, [shape, endSelector, setas]);
 
   return (
@@ -250,16 +275,18 @@ export function ContactSetas() {
     const cv = cvRef.current;
     const anchor = anchorRef.current;
     if (!box || !cv || !anchor) return;
-    const setas = new Lirio(box, cv, anchor, null, "setas");
-    const offPaused = subscribePaused((p) => setas.setPaused(p));
-    const offTheme = subscribeTheme((d) => setas.setDark(d));
-    const offContact = subscribeContact((s) => (s === "typing" ? setas.nudge() : setas.release(s === "sent" ? "full" : "puff")));
-    return () => {
-      offPaused();
-      offTheme();
-      offContact();
-      setas.destroy();
-    };
+    return cuandoLibre(() => {
+      const setas = new Lirio(box, cv, anchor, null, "setas");
+      const offPaused = subscribePaused((p) => setas.setPaused(p));
+      const offTheme = subscribeTheme((d) => setas.setDark(d));
+      const offContact = subscribeContact((s) => (s === "typing" ? setas.nudge() : setas.release(s === "sent" ? "full" : "puff")));
+      return () => {
+        offPaused();
+        offTheme();
+        offContact();
+        setas.destroy();
+      };
+    }, box);
   }, []);
 
   return (
@@ -281,14 +308,16 @@ export function MicelioLayer() {
   useEffect(() => {
     const cv = cvRef.current;
     if (!cv) return;
-    const myc = new Micelio(cv);
-    const offPaused = subscribePaused((p) => myc.setPaused(p));
-    const offTheme = subscribeTheme((d) => myc.setDark(d));
-    return () => {
-      offPaused();
-      offTheme();
-      myc.destroy();
-    };
+    return cuandoLibre(() => {
+      const myc = new Micelio(cv);
+      const offPaused = subscribePaused((p) => myc.setPaused(p));
+      const offTheme = subscribeTheme((d) => myc.setDark(d));
+      return () => {
+        offPaused();
+        offTheme();
+        myc.destroy();
+      };
+    });
   }, []);
 
   return <canvas ref={cvRef} className="myc-cv" aria-hidden="true" />;

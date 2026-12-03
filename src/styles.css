@@ -4,9 +4,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fuentes de respaldo con las medidas de Fraunces y Space Grotesk (skill «fix-layout-shift»): mientras llegan
+   las fuentes de Google se ve Georgia o Arial ajustadas al mismo ancho y alto de línea, así el cambio no mueve
+   el texto. Medidas tomadas en el navegador (ancho medio de una frase y ascendente/descendente de cada fuente). */
+@font-face { font-family: "Fraunces Fallback"; src: local("Georgia"); size-adjust: 86.3%; ascent-override: 113.6%; descent-override: 30.1%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Hero Fallback"; src: local("Georgia"); size-adjust: 81.3%; ascent-override: 120.5%; descent-override: 32%; line-gap-override: 0%; }   /* el nombre: peso 300 y opsz 144, más estrecho */
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"); size-adjust: 108.6%; ascent-override: 90.2%; descent-override: 26.7%; line-gap-override: 0%; }
+
 @theme inline {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  --font-sans: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -66,6 +73,12 @@
    Contrastes WCAG indicados sobre el fondo de su tema.
    ------------------------------------------------------------------ */
 :root {
+  /* curvas de animación de toda la web (skill «improve-animations»: coherencia). Las margaritas del botón de tema
+     conservan dos curvas propias, distintas a propósito, para que cada flor se mueva a su manera. */
+  --fv-ease-out: cubic-bezier(.23, 1, .32, 1);        /* entradas y respuestas: arranca rápido y se posa */
+  --fv-ease-in-out: cubic-bezier(.4, 0, .2, 1);       /* cambios de estado de algo que ya está en pantalla */
+  --fv-ease-spring: cubic-bezier(.35, 1.3, .5, 1);    /* rebote suave */
+  --fv-ease-spring-strong: cubic-bezier(.3, 1.45, .45, 1);   /* rebote marcado */
   /* Paleta base (no cambia entre temas) */
   --papel: #F1EFE2;          /* Papel de lirio · fondo claro */
   --sotobosque: #1E2A22;     /* texto en claro · 12,9:1 */
@@ -185,7 +198,7 @@
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 
 @utility fade-up {
-  animation: fade-up .9s cubic-bezier(.2,.7,.2,1) both;
+  animation: fade-up .9s var(--fv-ease-out) both;
 }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } }
 
@@ -208,11 +221,49 @@
 .fv-front { z-index: 2; }
 .fv-name {
   position: absolute; z-index: 1; left: var(--name-x); top: var(--name-y); transform: translateY(-50%); margin: 0; text-align: left; white-space: nowrap;
-  font-family: var(--font-display); font-weight: 300; font-size: var(--name-fs);
+  font-family: "Fraunces", "Fraunces Hero Fallback", Georgia, serif; font-weight: 300; font-size: var(--name-fs);
   line-height: .9; letter-spacing: -0.035em; font-variation-settings: "opsz" 144;
 }
 .fv-name span { display: block; }
 .fv-name span + span { margin-left: 1.4em; }
+/* Entrada del Hero al cargar, según la skill «choreograph» de Emil Kowalski (receta «CSS stagger with a
+   delay variable»): entrada única de página personal, 0,6 s por elemento, pasos que se acortan (120 ms y luego
+   80 ms) para que se lea como una ola y no como un metrónomo, y tratamiento distinto por papel:
+   el nombre (protagonista) sube más y con un leve desenfoque; el texto de apoyo sube menos; las áreas
+   (decoración) solo aparecen en su sitio. CSS puro: empieza con el primer pintado, sin esperar al JavaScript.
+   La flor «se enciende» aparte: sus lienzos están apagados hasta que arranca el motor (.is-live). */
+@keyframes fv-enter-lead { from { opacity: 0; transform: translateY(16px); } }   /* sin blur: en Safari y con la carga ocupada daba tirones */
+@keyframes fv-enter-support { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fv-enter-fade { from { opacity: 0; } }
+.fv-name span { animation: fv-enter-lead 900ms var(--fv-ease-out) both; will-change: opacity, transform; }
+.fv-name span + span { animation-delay: 120ms; }
+.fv-htext { animation: fv-enter-support 800ms var(--fv-ease-out) 220ms both; }
+.fv-disc { animation: fv-enter-fade 800ms ease-out 320ms both; }
+/* La flor nace de un punto de luz (como las luces difusas del micelio): el punto aparece con el primer pintado y
+   respira mientras carga el motor; al arrancar (.is-live) se expande y se desvanece a la vez que la flor aparece.
+   Solo opacity y scale: el navegador lo anima aunque el JavaScript esté ocupado (skill «animation-performance»). */
+.fv-hero .fv-cv { opacity: 0; transition: opacity 1.4s var(--fv-ease-out); }
+.fv-hero.is-live .fv-cv { opacity: 1; }
+.fv-anchor { --seed: 150 160 70; }
+.dark .fv-anchor { --seed: 214 219 140; }
+/* el capullo empieza ladeado a la izquierda (el motor lo inclina 0,22 rad desde la raíz para no pisar «Pérez»):
+   el punto se coloca sobre él: 0,25 y 0,27 veces el tamaño de la flor a la izquierda y arriba del centro (medido) */
+.fv-anchor::before { content: ""; position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px;
+  translate: calc(var(--flower-size, 210px) * var(--flower-scale, 1) * -0.25) calc(var(--flower-size, 210px) * var(--flower-scale, 1) * -0.27);
+  border-radius: 50%; pointer-events: none; will-change: opacity, scale;
+  background: radial-gradient(circle, rgb(255 253 235 / .95) 0 3%, rgb(var(--seed) / .6) 9%, rgb(var(--seed) / .18) 30%, rgb(var(--seed) / 0) 62%);
+  animation: fv-seed-in 900ms var(--fv-ease-out) both, fv-seed-breathe 2.6s ease-in-out 900ms infinite; }
+.fv-hero.is-live .fv-anchor::before { animation: fv-seed-out 1.2s var(--fv-ease-out) both; }
+@keyframes fv-seed-in { from { opacity: 0; scale: .4; } }
+@keyframes fv-seed-breathe { 50% { opacity: .7; scale: 1.12; } }
+@keyframes fv-seed-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 2.4; } }
+@keyframes fv-seed-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fv-name span, .fv-htext, .fv-disc { animation-name: fv-enter-fade; animation-delay: 0ms; }
+  .fv-hero .fv-cv { transition: none; }
+  .fv-anchor::before { animation: fv-enter-fade 400ms both; }
+  .fv-hero.is-live .fv-anchor::before { animation: fv-seed-fade 400ms both; }
+}
 /* la flor acompaña al nombre desde abajo: la cabeza queda bajo «Pérez» (lo que sube por encima de su base
    se dibuja detrás de las letras) y el tallo baja hacia el micelio. --flower-size: tamaño de la flor en px,
    el mismo en todos los dispositivos para que la textura de las marcas se vea igual. */
@@ -258,7 +309,8 @@
 .fv-k { font-family: var(--font-display); font-style: italic; }
 .fv-close { font-family: var(--font-display); font-size: clamp(28px, 2.8vw, 40px); line-height: 1.25; margin: 140px 0 0 0; max-width: 900px; }
 /* entrada desde los lados (solo con JavaScript y sin movimiento reducido) */
-.fv-anim .fv-reveal { opacity: 0; transition: opacity .9s ease, transform 1.2s cubic-bezier(.22, 1, .36, 1); }
+/* aparición al hacer scroll: 0,6 s (antes 0,9–1,2 s; skill «improve-animations»: el contenido que se lee no debe hacerse esperar) */
+.fv-anim .fv-reveal { opacity: 0; transition: opacity .5s ease-out, transform .6s var(--fv-ease-out); }
 .fv-anim .fv-from-left { transform: translateX(-14vw); }
 .fv-anim .fv-from-right { transform: translateX(14vw); }
 .fv-anim .fv-reveal.is-in { opacity: 1; transform: none; }
@@ -374,7 +426,7 @@
   background: color-mix(in srgb, var(--background) 52%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.12), 0 18px 40px -18px rgb(20 30 24 / 0.35);
-  animation: fv-glass-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+  animation: fv-glass-in .32s var(--fv-ease-out) both; }
 /* borde iridiscente: un degradado cónico recortado a 1 px (máscara en un elemento pequeño y quieto, no en un lienzo) */
 .fv-glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
   background: conic-gradient(from var(--iri, 200deg), #E0A64C, #A9C79A, #93C6D2, #C9B3E0, #DDA7B4, #E0A64C);
@@ -455,6 +507,11 @@ html:not(.dark) ::-webkit-scrollbar-thumb {
 @media (hover: hover) and (pointer: fine) { .fv-pill:hover { --pill-a: 340deg; --pill-glow: 1; transform: translateY(-2px) scale(1.03);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45), 0 18px 34px -14px rgb(20 30 24 / .55); } }
 .fv-pill:active { transform: translateY(0) scale(.97); transition-duration: .1s; }
+/* respuesta al pulsar en el resto de botones (skill «emil-design-eng»): se hunden un poco y vuelven rápido.
+   Con la propiedad scale, no transform, para no pisar otras transformaciones. La flor del Hero no, porque es un área invisible. */
+.fv-email-btn, .fv-pmore, .fv-plink, .fv-car-ctl button, .fv-menu-btn { transition: scale 160ms var(--fv-ease-out); }
+.fv-email-btn:active, .fv-pmore:active, .fv-plink:active, .fv-car-ctl button:active, .fv-menu-btn:active { scale: .97; transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) { .fv-email-btn, .fv-pmore, .fv-plink, .fv-car-ctl button, .fv-menu-btn { transition: none; } }
 .fv-pill:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 /* principal: su color, translúcido, con el tornasol fundido por dentro (luz suave) */
 .fv-pill-cta { color: var(--cta-foreground); background: color-mix(in srgb, var(--cta) 82%, transparent); }
@@ -502,31 +559,31 @@ html:not(.dark) ::-webkit-scrollbar-thumb {
 /* Amanecer (estado claro): la luna baja y se apaga, el sol sube desde abajo; las flores se levantan
    (cabeza, cuello y rama, en ese orden) y después se abren. */
 .fv-sun { transition: transform .8s cubic-bezier(.3, .9, .3, 1) .15s, opacity .6s ease .15s; }
-.fv-moon { opacity: 0; transform: translateY(9px); transition: transform .6s cubic-bezier(.4, 0, .2, 1), opacity .4s ease; }
-.fv-daisy-head { transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
-.fv-daisy-neck { transition: transform .7s cubic-bezier(.4, 0, .2, 1) .1s; }
-.fv-daisy { transition: transform .8s cubic-bezier(.4, 0, .2, 1) .22s; }
+.fv-moon { opacity: 0; transform: translateY(9px); transition: transform .6s var(--fv-ease-in-out), opacity .4s ease; }
+.fv-daisy-head { transition: transform .6s var(--fv-ease-in-out); }
+.fv-daisy-neck { transition: transform .7s var(--fv-ease-in-out) .1s; }
+.fv-daisy { transition: transform .8s var(--fv-ease-in-out) .22s; }
 .fv-daisy-petals, .fv-daisy-eye { transition: transform .7s cubic-bezier(.3, 1.2, .4, 1) .55s; }
 
 /* Anochecer: el sol se pone (baja y se apaga) y la luna sube desde abajo con sus estrellas; las flores primero
    se cierran y luego caen dormidas, en cadena y con peso (rama, cuello y cabeza, con un leve rebote al final). */
-.dark .fv-sun { opacity: 0; transform: translateY(9px); transition: transform .6s cubic-bezier(.4, 0, .2, 1), opacity .45s ease; }
+.dark .fv-sun { opacity: 0; transform: translateY(9px); transition: transform .6s var(--fv-ease-in-out), opacity .45s ease; }
 .dark .fv-moon { opacity: 1; transform: none; transition: transform .9s cubic-bezier(.3, 1.25, .45, 1) .2s, opacity .6s ease .2s; }
-.dark .fv-daisy-petals { transform: scale(.16, .82); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
-.dark .fv-daisy-eye { transform: scale(.42); transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.dark .fv-daisy-petals { transform: scale(.16, .82); transition: transform .45s var(--fv-ease-in-out); }
+.dark .fv-daisy-eye { transform: scale(.42); transition: transform .45s var(--fv-ease-in-out); }
 .dark .fv-daisy { transform: rotate(7deg); transition: transform 1s cubic-bezier(.35, 1.2, .5, 1) .25s; }
-.dark .fv-fl-a { transform: rotate(-62deg); transition: transform 1.05s cubic-bezier(.35, 1.3, .5, 1) .37s; }
-.dark .fv-fl-a .fv-daisy-head { transform: rotate(-96deg); transition: transform 1.15s cubic-bezier(.3, 1.45, .45, 1) .5s; }
-.dark .fv-fl-b { transform: rotate(56deg); transition: transform 1.05s cubic-bezier(.35, 1.3, .5, 1) .47s; }
-.dark .fv-fl-b .fv-daisy-head { transform: rotate(92deg); transition: transform 1.15s cubic-bezier(.3, 1.45, .45, 1) .62s; }
+.dark .fv-fl-a { transform: rotate(-62deg); transition: transform 1.05s var(--fv-ease-spring) .37s; }
+.dark .fv-fl-a .fv-daisy-head { transform: rotate(-96deg); transition: transform 1.15s var(--fv-ease-spring-strong) .5s; }
+.dark .fv-fl-b { transform: rotate(56deg); transition: transform 1.05s var(--fv-ease-spring) .47s; }
+.dark .fv-fl-b .fv-daisy-head { transform: rotate(92deg); transition: transform 1.15s var(--fv-ease-spring-strong) .62s; }
 
 /* al pasar el ratón: de día las flores se mecen; de noche las cabezas dormidas se balancean un poco */
-@media (hover: hover) and (pointer: fine) { .fv-theme:hover .fv-fl-a { transform: rotate(-7deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); } }
-@media (hover: hover) and (pointer: fine) { .fv-theme:hover .fv-fl-b { transform: rotate(8deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1) .05s; } }
+@media (hover: hover) and (pointer: fine) { .fv-theme:hover .fv-fl-a { transform: rotate(-7deg); transition: transform .6s var(--fv-ease-spring); } }
+@media (hover: hover) and (pointer: fine) { .fv-theme:hover .fv-fl-b { transform: rotate(8deg); transition: transform .7s var(--fv-ease-spring) .05s; } }
 @media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-a { transform: rotate(-62deg); } }
 @media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-b { transform: rotate(56deg); } }
-@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-a .fv-daisy-head { transform: rotate(-80deg); transition: transform .6s cubic-bezier(.35, 1.3, .5, 1); } }
-@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-b .fv-daisy-head { transform: rotate(76deg); transition: transform .7s cubic-bezier(.35, 1.3, .5, 1); } }
+@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-a .fv-daisy-head { transform: rotate(-80deg); transition: transform .6s var(--fv-ease-spring); } }
+@media (hover: hover) and (pointer: fine) { .dark .fv-theme:hover .fv-fl-b .fv-daisy-head { transform: rotate(76deg); transition: transform .7s var(--fv-ease-spring); } }
 @media (prefers-reduced-motion: reduce) {
   .fv-sun, .fv-moon, .fv-daisy, .fv-daisy-neck, .fv-daisy-head, .fv-daisy-petals, .fv-daisy-eye,
   .dark .fv-sun, .dark .fv-moon, .dark .fv-daisy, .dark .fv-daisy-neck, .dark .fv-daisy-head, .dark .fv-daisy-petals, .dark .fv-daisy-eye { transition: none !important; } }
@@ -754,9 +811,9 @@ html[data-fv-paused] .fv-cursor { animation: none; }   /* el botón de pausa tam
   /* entrada fluida: el índice aparece con un fundido, la rama crece suave hasta donde vas y cada hoja (y la flor) brota */
   .fv-progress { opacity: 0; transition: opacity .6s ease; }
   .fv-progress.is-on { opacity: 1; }
-  .fv-rama path { transition: stroke-dashoffset .7s cubic-bezier(.22, 1, .36, 1); }
-  .fv-capullo { transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
-  .fv-brote { transform-box: fill-box; transform-origin: center; animation: fv-brote .6s cubic-bezier(.22, 1, .36, 1) both; }
+  .fv-rama path { transition: stroke-dashoffset .7s var(--fv-ease-out); }
+  .fv-capullo { transition: transform .7s var(--fv-ease-out); }
+  .fv-brote { transform-box: fill-box; transform-origin: center; animation: fv-brote .6s var(--fv-ease-out) both; }
   @keyframes fv-brote { from { opacity: 0; transform: scale(.2); } }
   @media (prefers-reduced-motion: reduce) { .fv-progress, .fv-rama path, .fv-capullo { transition: none; } .fv-brote { animation: none; } }
   .fv-rama path { fill: none; stroke: var(--oliva); stroke-width: 1.6; stroke-linecap: round; }

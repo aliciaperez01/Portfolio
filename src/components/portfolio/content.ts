@@ -59,7 +59,7 @@ export const EDUCATION: Entry[] = [
 const BADGE_PAGE = "https://campusvirtual.thebridge.tech/badges/badge.php?hash=";
 export const CREDENTIALS: { img: string; name: string; short: string; date: string; dateIso: string; verify: string }[] = [
   {
-    img: "/insignias/credencial-01-ia-calidad-seguridad.png",
+    img: `${import.meta.env.BASE_URL}insignias/credencial-01-ia-calidad-seguridad.png`,
     name: "Desarrollo con IA, Calidad y Seguridad",
     short: "IA, calidad y seguridad",
     date: "19 nov 2026",
@@ -67,7 +67,7 @@ export const CREDENTIALS: { img: string; name: string; short: string; date: stri
     verify: BADGE_PAGE + "95f652a22933ddca36a0c9b824171fafab2eea09",
   },
   {
-    img: "/insignias/credencial-02-javascript-avanzado.png",
+    img: `${import.meta.env.BASE_URL}insignias/credencial-02-javascript-avanzado.png`,
     name: "JavaScript Avanzado, Asincronía y Visualización",
     short: "JavaScript avanzado",
     date: "15 oct 2026",
@@ -75,7 +75,7 @@ export const CREDENTIALS: { img: string; name: string; short: string; date: stri
     verify: BADGE_PAGE + "6832b7c137b6fb9c17d16d2a8fcf4343906702ac",
   },
   {
-    img: "/insignias/credencial-03-fundamentos-web.png",
+    img: `${import.meta.env.BASE_URL}insignias/credencial-03-fundamentos-web.png`,
     name: "Fundamentos Web (HTML, CSS, JavaScript y Git)",
     short: "Fundamentos web",
     date: "15 oct 2026",
@@ -121,7 +121,7 @@ export const PROJECTS: Project[] = [
     tags: ["JavaScript", "API TMDB", "Leaflet", "Chart.js"],
     href: "https://aliciaperez01.github.io/FRAMEWAVE",
     repo: "https://github.com/aliciaperez01/FRAMEWAVE",
-    shot: { src: "/proyectos/framewave-portada-v3.jpg", alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
+    shot: { src: `${import.meta.env.BASE_URL}proyectos/framewave-portada-v3.jpg`, alt: "FrameWave: portada con el logotipo y el lema «Una selección de lo extraño, lo singular y lo inolvidable»" },
   },
   {
     // el propio portfolio: el proyecto de frontend más completo (segundo, tras FrameWave)
@@ -133,8 +133,8 @@ export const PROJECTS: Project[] = [
       "Portfolio diseñado y programado desde cero: flores, micelio y setas animados en canvas, modo oscuro con transición fluida, interruptor de tema ilustrado, versión móvil propia, formulario con Formspree y páginas legales.",
     role: "Diseño y dirección visual míos; desarrollo en React y TypeScript: animación en canvas con control de rendimiento, cambio de tema con View Transitions, interacciones de cristal líquido, formulario validado y conectado a Formspree, rutas legales y accesibilidad (teclado, lectores de pantalla y movimiento reducido).",
     tags: ["React", "TypeScript", "Tailwind", "Canvas", "Accesibilidad", "Formspree"],
-    repo: "https://github.com/aliciaperez01/aliciaperez01.github.io",   // repositorio renombrado para publicar en la raíz de GitHub Pages
-    shot: { src: "/proyectos/portfolio-portada.jpg", alt: "Este portfolio en modo oscuro: el nombre Alicia Pérez con la flor de marcas detrás y el puesto, desarrolladora frontend junior" },
+    repo: "https://github.com/aliciaperez01/portfolio",   // repositorio renombrado para publicar en la raíz de GitHub Pages
+    shot: { src: `${import.meta.env.BASE_URL}proyectos/portfolio-portada.jpg`, alt: "Este portfolio en modo oscuro: el nombre Alicia Pérez con la flor de marcas detrás y el puesto, desarrolladora frontend junior" },
   },
   {
     name: "Loopstock",
@@ -148,7 +148,7 @@ export const PROJECTS: Project[] = [
     tags: ["Node.js", "Express", "MongoDB", "JavaScript", "Swagger"],
     href: "https://loopstock-school.onrender.com/pages/login.html",
     repo: "https://github.com/aliciaperez01/LOOPSTOCK",
-    shot: { src: "/proyectos/loopstock-panel-v3.jpg", alt: "Loopstock en modo oscuro: centro de control con productos, unidades en stock, stock bajo, valor del inventario y alertas" },
+    shot: { src: `${import.meta.env.BASE_URL}proyectos/loopstock-panel-v3.jpg`, alt: "Loopstock en modo oscuro: centro de control con productos, unidades en stock, stock bajo, valor del inventario y alertas" },
   },
   {
     name: "Overlook",
@@ -161,7 +161,7 @@ export const PROJECTS: Project[] = [
     role: "Dirección de diseño: identidad visual y sistema de diseño compartido por las dos caras (tokens y Figma).",
     tags: ["Figma", "Sistema de diseño", "Diseño UI"],
     href: "https://thebridgehotelnetwork.netlify.app/",
-    shot: { src: "/proyectos/overlook-portada-v3.jpg", alt: "Overlook en modo oscuro: portada «Un mirador sobre la ciudad» con la fachada del hotel y sus ventanas encendidas" },
+    shot: { src: `${import.meta.env.BASE_URL}proyectos/overlook-portada-v3.jpg`, alt: "Overlook en modo oscuro: portada «Un mirador sobre la ciudad» con la fachada del hotel y sus ventanas encendidas" },
   },
   {
     // repositorio privado: sin enlace a código ni web todavía

@@ -123,6 +123,9 @@ export class Micelio {
   layout() {
     if (!this.stale) return;
     this.stale = false;
+    /* alto estable del lienzo (CSS 100lvh): en móvil innerHeight cambia al esconderse la barra del navegador y, con él,
+       el tamaño del lienzo y el centro de la perspectiva, así que toda la red saltaba al hacer scroll */
+    this.vh = this.cv.clientHeight || stableVH();
     const sy = scrollY, vw = innerWidth;
     const hero = document.querySelector("#inicio");
     this.top = hero ? hero.getBoundingClientRect().bottom + sy : 0;   // el Hero es de la flor: aquí no se dibuja
@@ -196,18 +199,27 @@ export class Micelio {
   keepouts(now, sy) {
     if (now - this.kAt < 500) return this.K;
     this.kAt = now; const K = [];
+    /* posición final de cada texto: si está entrando (.fv-reveal desplazado desde un lado), se le resta el
+       desplazamiento de ese momento; si no, los filamentos se ocultaban y reaparecían a saltos */
+    const shift = new Map();
+    const off = (el) => {
+      const rv = el.closest(".fv-reveal"); if (!rv) return [0, 0];
+      if (!shift.has(rv)) { const m = new DOMMatrixReadOnly(getComputedStyle(rv).transform === "none" ? undefined : getComputedStyle(rv).transform); shift.set(rv, [m.m41, m.m42]); }
+      return shift.get(rv);
+    };
     document.querySelectorAll(KEEP_OUT).forEach((el) => {
       const r = el.getBoundingClientRect(); if (r.width === 0) return;
-      K.push([r.left - 16, r.top + sy - 12, r.right + 16, r.bottom + sy + 12]);
+      const [dx, dy] = off(el);
+      K.push([r.left - dx - 16, r.top - dy + sy - 12, r.right - dx + 16, r.bottom - dy + sy + 12]);
     });
     return (this.K = K);
   }
 
   loop(now) {
     this.raf = 0;
-    const dt = clamp((now - this.last) / 1000, 0, 0.05); this.last = now;
+    const dt = clamp((now - this.last) / 1000, 0, 0.1); this.last = now;   // tope 0,1 s: en móvil lento no va a cámara lenta
     this.layout();
-    const vh = innerHeight, sy = scrollY, still = this.paused || this.reduced;
+    const vh = this.vh || stableVH(), sy = scrollY, still = this.paused || this.reduced;
     let animating = false;
     for (const g of this.groups) {
       if (!g.at) continue;

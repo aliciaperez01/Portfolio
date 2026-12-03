@@ -409,7 +409,8 @@ export class Flower {
       ph: ph ? { x: ph.left - hr.left, y: ph.top - hr.top, h: ph.height } : null,
     });
   }
-  launchStream() { this.stream = { t0: this.tr, fired: false }; }
+  // en móvil el viento cruza antes (4 s en vez de 6): la pantalla es estrecha y la apertura no se hace esperar
+  launchStream() { this.stream = { t0: this.tr, fired: false, dur: this.hero.clientWidth <= 760 ? 4 : STREAM_DUR }; }
   setHover(h) { this.hover = h; }
   setPaused(p) {
     this.paused = p;
@@ -436,12 +437,17 @@ export class Flower {
     if (!this.running()) return;
     /* Fluidez del scroll: el lienzo se desplaza con la página, así que mientras se hace scroll
        la flor se queda quieta (sin redibujar) y sigue al parar, sin saltos: el reloj se detiene con ella. */
-    if (now - this.scrollAt < 180) { this.last = now; this.raf = requestAnimationFrame(this.loop); return; }
+    /* salvo mientras se abre: en móvil hay eventos de scroll casi siempre (barra del navegador, inercia, restauración
+       del scroll al cargar) y el viento de la apertura se quedaba parado a trozos */
+    const opening = this.stream || this.introAt !== undefined || Math.abs(this.target - this.open) > 0.005;
+    if (!opening && now - this.scrollAt < 180) { this.last = now; this.raf = requestAnimationFrame(this.loop); return; }
     /* En reposo (sin ratón encima, sin viento ni ondeo y sin abrirse o cerrarse) el balanceo es muy lento:
        basta con 30 fps. Con interacción vuelve a 60. En equipos modestos, 30 fps siempre. */
     const calm = this.lowEnd || (!this.hover && this.spd < 0.02 && !this.stream && this.fl === 0 && Math.abs(this.target - this.open) < 0.005);
     if (calm && (++this.tick & 1)) { this.raf = requestAnimationFrame(this.loop); return; }
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    /* tope de 0,1 s por fotograma (antes 0,05): en móviles que dibujan a menos de 20 fps el reloj de la animación
+       se quedaba atrás del real y el viento de la apertura iba a cámara lenta */
+    const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
     this.tr += dt;
     if (this.introAt !== undefined && this.tr >= this.introAt) { this.introAt = undefined; this.launchStream(); }
     // ritmo: lento sin ratón encima, el de antes con él
@@ -473,10 +479,10 @@ export class Flower {
   drawStream(ctx, F, vw, vh, ax, ay, U, T, G) {
     const st = this.stream; if (!st) return;
     const tr = this.tr, e = tr - st.t0, tail = vw * 0.42;
-    const speed = (vw * 1.25 + tail) / STREAM_DUR;
+    const D = st.dur || STREAM_DUR, speed = (vw * 1.25 + tail) / D;
     if (!st.fired && -0.06 * vw + (e - 0.15) * speed >= ax - U * 0.4) { st.fired = true; this.target = 1; this.gustT0 = tr; if (this.mycT0 === null) this.mycT0 = tr; }
-    if (e > STREAM_DUR + 1.2) { this.stream = null; return; }
-    const env = smooth(0, 0.4, e) * (1 - smooth(STREAM_DUR - 0.2, STREAM_DUR + 1.2, e));
+    if (e > D + 1.2) { this.stream = null; return; }
+    const env = smooth(0, 0.4, e) * (1 - smooth(D - 0.2, D + 1.2, e));
     const K = G.K;
     const keep = (x, y) => { let f = 1; for (const k of K) { const d = Math.hypot(Math.max(k[0] - x, 0, x - k[2]), Math.max(k[1] - y, 0, y - k[3])); if (d < 46) f = Math.min(f, d / 46); } return f; };
     const col = this.dark ? T.lit : T.shadow, leafCol = this.dark ? T.lit : T.lit;

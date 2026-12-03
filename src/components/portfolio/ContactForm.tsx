@@ -47,8 +47,9 @@ export function ContactForm({ deco }: { deco?: ReactNode } = {}) {
       setStatus({ kind: "error", text: "Revisa los campos marcados." });
       return;
     }
-    // trampa para bots: campo invisible que una persona deja vacío
-    if ((form.elements.namedItem("website") as HTMLInputElement | null)?.value) return;
+    // trampa para bots: campo invisible que una persona deja vacío. Se llama _gotcha porque Formspree también
+    // descarta en su servidor los envíos que lo traen relleno (bots que leen el HTML y envían directamente)
+    if ((form.elements.namedItem("_gotcha") as HTMLInputElement | null)?.value) return;
     emitContact("send");   // respuesta a la interacción (soplo leve), no confirmación de envío
     if (!ENDPOINT) {
       setStatus({ kind: "error", text: "El formulario todavía no está activo. Puedes encontrarme en GitHub mientras tanto." });
@@ -158,7 +159,7 @@ export function ContactForm({ deco }: { deco?: ReactNode } = {}) {
 
       <div className="fv-hp" aria-hidden="true">
         <label htmlFor={`${id}-website`}>No rellenar</label>
-        <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <input id={`${id}-website`} name="_gotcha" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <div className={`mt-10 flex flex-wrap items-center gap-5${deco ? " fv-send-row has-deco" : ""}`}>

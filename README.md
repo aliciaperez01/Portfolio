@@ -43,7 +43,7 @@ plantas con su etiqueta, esta web guarda proyectos y trayectoria, pero las plant
 |---|---|
 | **Inicio** | Nombre, flor viva, puesto («Desarrolladora frontend junior · Sevilla»), áreas y accesos a Proyectos y Contacto |
 | **01 · Sobre mí** | Retrato sobre una textura holográfica con doble filete, presentación e intereses |
-| **02 · Trayectoria** | Experiencia, formación (The Bridge) con sus credenciales verificables y aptitudes |
+| **02 · Trayectoria** | Experiencia, formación (bootcamp de The Bridge con sus credenciales verificables y curso de Big Data de EXES, en curso) y aptitudes |
 | **03 · Proyectos** | Tarjetas «cartel» con el estilo de cada proyecto: captura, resumen, mi papel, tecnologías, web y código |
 | **04 · Contacto** | Email que se copia al portapapeles, LinkedIn, GitHub y formulario (Formspree) |
 | **Pie** | Derechos, Aviso legal y Política de privacidad |
@@ -59,6 +59,7 @@ Trayectoria, barra inferior de accesos rápidos, índice de progreso en forma de
 | **Este portfolio** | Personal | Diseño, dirección visual y desarrollo frontend (React, TypeScript, Canvas) |
 | **Loopstock** | The Bridge, en pareja | Módulo de productos de la API REST, stock, dashboard y documentación Swagger |
 | **Overlook** | Proyecto final, en equipo | Dirección de diseño: identidad y sistema de diseño de las dos caras (Mirador y Bosque) |
+| **Flow** | Personal, en desarrollo | SaaS de servicios técnicos de principio a fin: especificación, base de datos, roles, identidad visual y tests (repositorio privado) |
 | **ALTERN//LIFE** | Proyecto creativo, en desarrollo | Narrativa y dirección visual de un videojuego |
 
 ---
@@ -75,12 +76,20 @@ Trayectoria, barra inferior de accesos rápidos, índice de progreso en forma de
 
 ### Animación y rendimiento
 
+- Los motores de canvas arrancan cuando el navegador queda libre (`requestIdleCallback`); mientras, un punto de luz
+  ocupa el lugar de la flor y el texto del Hero entra con una coreografía solo de opacidad y `transform`.
 - Cada lienzo se anima solo cuando está **a la vista** (`IntersectionObserver`) y con la pestaña visible.
 - La flor del Hero **no redibuja durante el scroll** y la resolución baja sola si un dispositivo va lento.
 - El lirio de Contacto se abre según el **progreso del scroll** (posiciones medidas al redimensionar; con el
   scroll solo se lee `scrollY`) y, en reposo, dibuja a la mitad de fotogramas.
 - Un botón en la cabecera **pausa todas las animaciones**; la elección se guarda en el navegador.
 - El cambio de tema usa **View Transitions**: el tema nuevo se revela en un círculo desde el interruptor.
+- En pantallas táctiles el micelio no va fijo a la pantalla (redibujar en cada scroll llegaba tarde y daba saltos):
+  son tres lienzos dentro de la página (fondo, foco y cerca). El fondo y el de cerca se desplazan con una animación
+  CSS ligada al scroll (`animation-timeline: scroll()`), que mueve el navegador sin JavaScript: la misma perspectiva
+  que en escritorio. Para verlo en el ordenador: `?franja` en la URL.
+- Imágenes en WebP con `srcset`, fuentes que no bloquean la carga y fuentes de respaldo ajustadas a las métricas
+  de Fraunces y Space Grotesk (sin saltos al cargar).
 - Sin `mask-image` CSS sobre lienzos (frenaba el scroll).
 
 ### Accesibilidad
@@ -131,7 +140,8 @@ npm run lint
 ```
 
 Variable opcional: `VITE_CONTACT_ENDPOINT` cambia el destino del formulario (por defecto, el formulario de
-Formspree del portfolio).
+Formspree del portfolio). Ese formulario solo acepta envíos desde `aliciaperez01.github.io`, así que desde
+`localhost` responde 403 a propósito. Lleva un campo trampa para bots (`_gotcha`).
 
 ---
 

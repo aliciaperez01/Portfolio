@@ -344,6 +344,12 @@
 
 /* ---------- micelio que conecta las secciones: lienzo fijo detrás de todo el contenido ---------- */
 .myc-cv { position: fixed; inset: 0 0 auto 0; width: 100%; height: 100%; height: 100lvh; z-index: -1; pointer-events: none; display: block; }
+/* franja táctil (micelio.js): los planos de fondo y de cerca se desplazan con el scroll en el compositor; el
+   desplazamiento por px de scroll lo fijan --myc-p0 (scroll 0) y --myc-p1 (scroll 100000 px) */
+@keyframes myc-par { from { transform: translate3d(0, var(--myc-p0, 0px), 0); } to { transform: translate3d(0, var(--myc-p1, 0px), 0); } }
+@supports (animation-timeline: scroll()) {
+  .myc-cv.myc-par { animation: myc-par linear both; animation-timeline: scroll(root block); animation-range: 0px 100000px; }
+}
 
 /* ---------- Contacto: texto y formulario a la izquierda; el lirio acompaña el recorrido a la derecha ---------- */
 .fv-contact { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 80px); }

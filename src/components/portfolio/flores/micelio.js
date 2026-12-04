@@ -107,9 +107,23 @@ export class Micelio {
        de 3 pantallas que el navegador desplaza con el texto sin JavaScript. Solo se repinta al crecer el micelio o al
        recolocar la franja cuando el scroll se acerca a su borde. Sin la perspectiva ligada al scroll (skill
        «animation-performance»: el movimiento ligado al scroll fuera del hilo principal). */
-    this.band = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    this.band = matchMedia("(hover: none) and (pointer: coarse)").matches || /[?&]franja\b/.test(location.search);   // ?franja: probarla en el ordenador
     this.bandTop = -1; this.bandH = 0; this.dirty = true;
-    if (this.band) Object.assign(canvas.style, { position: "absolute", inset: "auto", left: "0", top: "0", width: "100%" });
+    /* Profundidad en la franja: tres lienzos, uno por plano (fondo, foco, cerca). El de foco va con la página; el de
+       fondo y el de cerca se desplazan con una animación CSS ligada al scroll (animation-timeline), que el navegador
+       mueve en el compositor, al ritmo exacto del dedo: el paralaje de la perspectiva de escritorio sin redibujar
+       en cada scroll (skill «animation-performance»: transform, fuera del hilo principal). Sin soporte, plano. */
+    this.layers = [{ name: "mid", cv: canvas, ctx: this.ctx, sL: 1 }];
+    if (this.band) {
+      const par = !this.reduced && typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()");
+      const mk = (name, z, before) => {
+        const c = canvas.cloneNode(false); canvas.parentNode.insertBefore(c, before ? canvas : canvas.nextSibling);
+        if (par) c.classList.add("myc-par");
+        return { name, cv: c, ctx: c.getContext("2d"), sL: par ? DEPTH / (DEPTH - z) : 1 };
+      };
+      this.layers = [mk("far", -1.6, true), this.layers[0], mk("near", 1, false)];
+      for (const L of this.layers) Object.assign(L.cv.style, { position: "absolute", inset: "auto", left: "0", top: "0", width: "100%" });
+    }
     this.request = () => { if (!this.raf) this.raf = requestAnimationFrame(this.loop); };
     this.relayout = () => { this.stale = true; this.kAt = -1e9; this.bandTop = -1; this.dirty = true; this.request(); };
     this.loop = this.loop.bind(this);
@@ -123,6 +137,7 @@ export class Micelio {
   destroy() {
     cancelAnimationFrame(this.raf); this.raf = 0;
     removeEventListener("scroll", this.request); removeEventListener("resize", this.onWinResize); removeEventListener("fv-root", this.relayout); this.ro.disconnect();
+    for (const L of this.layers) if (L.cv !== this.cv) L.cv.remove();
   }
   setPaused(p) { this.paused = p; this.dirty = true; this.request(); }
   setDark(d) { this.dark = d; this.dirty = true; this.request(); }
@@ -239,18 +254,50 @@ export class Micelio {
     }
     const U = clamp(Math.min(innerWidth * 0.11, Math.min(vh, 1000) * 0.2), 64, 180);
     if (this.advance(U, sy, vh, still)) this.dirty = true;
-    if (!this.band) { try { this.draw(now, sy, vh, vh); } catch (e) { /* el fondo nunca rompe la página */ } }
+    if (!this.band) { try { this.draw(now, sy, vh); } catch (e) { /* el fondo nunca rompe la página */ } }
     else {
       // franja: 3 pantallas (una por encima y dos por debajo), recolocada al acercarse a uno de sus bordes
+      // (margen 0,45 pantallas: los planos de fondo y de cerca se desplazan respecto a la página)
       const docH = document.documentElement.scrollHeight, H = Math.min(docH, Math.round(vh * 3));
-      const edge = vh * 0.3, low = this.bandTop, high = this.bandTop + this.bandH;
+      const edge = vh * 0.45, low = this.bandTop, high = this.bandTop + this.bandH;
       if (this.bandTop < 0 || this.bandH !== H || (sy < low + edge && low > 0) || (sy + vh > high - edge && high < docH)) {
         this.bandH = H; this.bandTop = Math.round(clamp(sy - vh, 0, Math.max(0, docH - H)));
-        this.cv.style.top = this.bandTop + "px"; this.cv.style.height = H + "px"; this.dirty = true;
+        for (const L of this.layers) { L.cv.style.top = this.bandTop + "px"; L.cv.style.height = H + "px"; }
+        this.dirty = true;
       }
-      if (this.dirty || animating) { this.dirty = false; try { this.draw(now, this.bandTop, this.bandH, vh); } catch (e) { /* el fondo nunca rompe la página */ } }
+      // cada plano se repinta solo si ha cambiado lo suyo (crecimiento) o la franja
+      const sig = this.signatures();
+      for (const L of this.layers) {
+        if (!this.dirty && sig[L.name] === L.sig) continue;
+        L.sig = sig[L.name];
+        try { this.draw(now, sy, vh, L); } catch (e) { /* el fondo nunca rompe la página */ }
+      }
+      this.dirty = false;
     }
     if (animating) this.raf = requestAnimationFrame(this.loop);
+  }
+
+  /* plano de cada filamento en la franja: los nervios de fondo (y sus ramitas) atrás, los gruesos que vienen hacia
+     delante encima, el resto con la página */
+  layerOf(f) {
+    if (f.ly) return f.ly;
+    return (f.ly = f.guided || f.twigOf ? "far" : f.pts[f.pts.length >> 1][2] > 0.7 ? "near" : "mid");
+  }
+  /* cuántos puntos de un filamento se ven ahora */
+  nOf(g, f) {
+    if (f.guided) return f.n;   // nervio de fondo: su avance con el scroll se calcula en advance()
+    if (f.twigOf) return Math.floor(f.pts.length * clamp((f.twigOf.n - f.from) / 25, 0, 1));
+    return Math.floor(f.pts.length * clamp((g.shown - f.birth - f.gen * 0.08) / 0.55, 0, 1));
+  }
+  /* huella de lo que se ve en cada plano: si no cambia, ese lienzo no se repinta */
+  signatures() {
+    const s = { far: 0, mid: 0, near: 0 };
+    for (const g of this.groups) {
+      if (!g.at || g.shown <= 0) continue;
+      if (g.light || g.a.light) s.far += Math.round(g.shown * 400) * 7919;   // las luces del fondo se encienden con el grupo
+      for (const f of g.fils) s[this.layerOf(f)] += this.nOf(g, f);
+    }
+    return s;
   }
 
   /* avance de los nervios de fondo según la pantalla real (no la franja); devuelve si ha cambiado algo */
@@ -270,23 +317,29 @@ export class Micelio {
     return changed;
   }
 
-  /* sy y vh: zona que cubre el lienzo (la pantalla en escritorio; la franja en táctil). viewH: alto real de la pantalla */
-  draw(now, sy, vh, viewH) {
-    const cv = this.cv, ctx = this.ctx, vw = innerWidth;
+  /* Todo se calcula en coordenadas de pantalla con el scroll sy. Escritorio: el lienzo es la pantalla (y0..y1 = 0..vh).
+     Franja (L = plano): el lienzo cubre la franja, y0..y1 en esas mismas coordenadas; la y de cada punto usa la escala
+     del plano (sL) y no la suya, y el plano se desplaza (1 − sL) px por cada px de scroll (variables --myc-p0/--myc-p1,
+     animación en styles.css). Así su posición en pantalla es la de la perspectiva para cualquier scroll, también el
+     del compositor, que va por delante del de JavaScript: no hay que redibujar al hacer scroll. */
+  draw(now, sy, vh, L) {
+    const cv = L ? L.cv : this.cv, ctx = L ? L.ctx : this.ctx, vw = innerWidth;
+    const y0 = L ? this.bandTop - sy : 0, y1 = L ? y0 + this.bandH : vh;
     const dpr = Math.min(1.5, devicePixelRatio || 1);
-    const W = Math.round(vw * dpr), H = Math.round(vh * dpr);
+    const W = Math.round(vw * dpr), H = Math.round((y1 - y0) * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -y0 * dpr);
+    if (L && L.sL !== 1) { const k = 1 - L.sL; cv.style.setProperty("--myc-p0", (k * -sy).toFixed(2) + "px"); cv.style.setProperty("--myc-p1", (k * (100000 - sy)).toFixed(2) + "px"); }
     const T = this.dark ? THEME.dark : THEME.light;
-    const U = clamp(Math.min(vw * 0.11, Math.min(viewH, 1000) * 0.2), 64, 180);
-    const flat = this.reduced || this.band, cx = vw / 2, cy = vh / 2;
+    const U = clamp(Math.min(vw * 0.11, Math.min(vh, 1000) * 0.2), 64, 180);
+    const flat = this.reduced, cx = vw / 2, cy = vh / 2, sL = L ? L.sL : 0;
     const proj = (at, p) => {
       const s = DEPTH / (DEPTH - p[2]), ax = at[0] + p[0] * U, ay = at[1] - sy + p[1] * U;
-      return flat ? [ax, ay, s] : [cx + (ax - cx) * s, cy + (ay - cy) * s, s];
+      return flat ? [ax, ay, s] : [cx + (ax - cx) * s, cy + (ay - cy) * (sL || s), s];
     };
     const all = this.keepouts(now, sy), K = [];
-    for (const k of all) if (k[3] - sy > -60 && k[1] - sy < vh + 60) K.push([k[0], k[1] - sy, k[2], k[3] - sy]);
+    for (const k of all) if (k[3] - sy > y0 - 60 && k[1] - sy < y1 + 60) K.push([k[0], k[1] - sy, k[2], k[3] - sy]);
     const behind = (x, y) => {
       let b = 0;
       for (let i = 0; i < K.length; i++) {
@@ -304,18 +357,19 @@ export class Micelio {
     const mob = vw <= 760, topY = this.top - sy, t0 = mob ? topY - 50 : topY;
     const enter = (y) => smooth(t0, t0 + (mob ? 170 : 120), y);
     const join = mob ? (y) => smooth(t0, t0 + 110, y) : (y) => smooth(topY - 45, topY + 25, y);
-    if (Math.min(t0, topY - 45) > vh) return;          // todavía en el Hero: no hay nada que dibujar
-    ctx.save(); ctx.beginPath(); ctx.rect(0, Math.max(0, mob ? t0 - 2 : topY - 45), vw, vh); ctx.clip();   // nada por encima del arranque (en móvil, bajo la lista)
+    if (Math.min(t0, topY - 45) > y1) return;          // todavía en el Hero: no hay nada que dibujar
+    const clipTop = Math.max(y0, mob ? t0 - 2 : topY - 45);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, clipTop, vw, y1 - clipTop); ctx.clip();   // nada por encima del arranque (en móvil, bajo la lista)
     const col = (c, a) => "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a.toFixed(3) + ")";
     const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
     // luces difusas del fondo (bokeh): dan la profundidad de la propuesta
     for (const g of this.groups) {
       const lights = g.light || g.a.light;
-      if (!g.at || !lights) continue;
+      if (!g.at || !lights || (L && L.name !== "far")) continue;   // franja: las luces van en el plano de fondo
       for (const [x, y, z, r, c] of lights) {
         const [sx, sy2, s] = proj(g.at, [x, y, z]), rad = r * U * s;
-        if (sy2 + rad < 0 || sy2 - rad > vh) continue;
+        if (sy2 + rad < y0 || sy2 - rad > y1) continue;
         const gr = ctx.createRadialGradient(sx, sy2, 0, sx, sy2, rad);
         gr.addColorStop(0, col(c, (0.11 + T.night * 0.06) * g.shown * enter(sy2))); gr.addColorStop(1, col(c, 0));
         ctx.fillStyle = gr; ctx.fillRect(sx - rad, sy2 - rad, rad * 2, rad * 2);
@@ -330,7 +384,7 @@ export class Micelio {
       const flush = () => { if (open) { ctx.stroke(); open = false; } key = ""; };
       for (let i = 1; i < n; i++) {
         const cur = proj(at, f.pts[i]);
-        if ((prev[1] < -40 && cur[1] < -40) || (prev[1] > vh + 40 && cur[1] > vh + 40)) { flush(); prev = cur; continue; }
+        if ((prev[1] < y0 - 40 && cur[1] < y0 - 40) || (prev[1] > y1 + 40 && cur[1] > y1 + 40)) { flush(); prev = cur; continue; }
         const z = f.pts[i][2];
         let c, a, w;
         if (z > 0.7) { c = T.near; a = 0.07; w = W0 * 7 * cur[2]; }                     // cerca: grueso y difuso
@@ -354,7 +408,7 @@ export class Micelio {
       // punta: nodo de crecimiento o de polen
       const last = f.pts[f.pts.length - 1];
       if (n === f.pts.length && f.gen >= 1 && (f.twigOf || (last[2] > -0.6 && last[2] < 0.7))) {
-        const tip = proj(at, last); if (tip[1] < -10 || tip[1] > vh + 10) return;
+        const tip = proj(at, last); if (tip[1] < y0 - 10 || tip[1] > y1 + 10) return;
         const k = (1 - 0.7 * behind(tip[0], tip[1])) * (f.free ? join(tip[1]) : enter(tip[1])) * (f.recede ? 0.3 : 1); if (k < 0.05) return;
         // puntos finales de varios colores: polen, lima, iris y rubor
         const c = f.twigOf ? T.nodes[f.c] : f.gen === 1 && f.pts.length % 5 === 0 ? T.nodes[f.pts.length % 4] : null;
@@ -364,30 +418,22 @@ export class Micelio {
       // nodos en los puntos de paso de los nervios de fondo (con un halo suave)
       if (f.nodes) for (const nd of f.nodes) {
         if (nd.i >= n) break;
-        const q = proj(at, f.pts[nd.i]); if (q[1] < -20 || q[1] > vh + 20) continue;
+        const q = proj(at, f.pts[nd.i]); if (q[1] < y0 - 20 || q[1] > y1 + 20) continue;
         const k = (1 - 0.6 * behind(q[0], q[1])) * join(q[1]), c = T.nodes[nd.c];
         ctx.fillStyle = col(c, 0.14 * k); ctx.beginPath(); ctx.arc(q[0], q[1], 8 * q[2], 0, TAU); ctx.fill();
         ctx.fillStyle = col(c, 0.65 * k); ctx.beginPath(); ctx.arc(q[0], q[1], 3.4 * q[2], 0, TAU); ctx.fill();
       }
     };
-    const still = this.paused || this.reduced;
     for (const g of this.groups) {
       if (!g.at || g.shown <= 0) continue;
       // grupo lejos de la pantalla: nada que dibujar
       // (el grupo del tallo no se descarta: sus nervios de fondo recorren toda la página)
-      const gy = g.at[1] - sy; if (!g.a.stem && (gy < -12 * U || gy > vh + 5 * U)) continue;
+      const gy = g.at[1] - sy; if (!g.a.stem && (gy < y0 - 12 * U || gy > y1 + 5 * U)) continue;
       for (const f of g.fils) {
-        let n;
-        if (f.guided) {
-          n = f.n;   // nervio de fondo: su avance con el scroll se calcula en advance()
-        } else if (f.twigOf) {
-          n = Math.floor(f.pts.length * clamp((f.twigOf.n - f.from) / 25, 0, 1));
-        } else {
-          const t = clamp((g.shown - f.birth - f.gen * 0.08) / 0.55, 0, 1);
-          n = Math.floor(f.pts.length * t);
-        }
+        if (L && this.layerOf(f) !== L.name) continue;   // franja: cada plano en su lienzo
+        const n = this.nOf(g, f);
         if (n < 2) continue;
-        if (f.pts[n >> 1][2] > 0.7) { near.push([g.at, f, n]); continue; }
+        if (!L && f.pts[n >> 1][2] > 0.7) { near.push([g.at, f, n]); continue; }
         drawFil(g.at, f, n);
       }
     }

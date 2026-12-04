@@ -56,8 +56,10 @@ function DaisyBranch({ uid }: { uid: string }) {
                 </g>
                 <g className="fv-daisy-eye" style={{ transformOrigin: "0px 0px" }}>
                   <circle r={f.L * 0.33} fill={`url(#${uid}-c)`} />
+                  {/* redondeado a 3 decimales: el seno del servidor (Node) y el del navegador difieren en el último
+                      decimal y React daba error de hidratación (#418) */}
                   {[0, 60, 120, 180, 240, 300].map((a) => (
-                    <circle key={a} className="fv-eye-dot" r=".17" cx={Math.cos((a * Math.PI) / 180) * f.L * 0.17} cy={Math.sin((a * Math.PI) / 180) * f.L * 0.17} />
+                    <circle key={a} className="fv-eye-dot" r=".17" cx={+(Math.cos((a * Math.PI) / 180) * f.L * 0.17).toFixed(3)} cy={+(Math.sin((a * Math.PI) / 180) * f.L * 0.17).toFixed(3)} />
                   ))}
                 </g>
               </g>
